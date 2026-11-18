@@ -16,6 +16,7 @@ import {
 } from '@/lib/defaults/siteSettings';
 import { buildCategoryMetadata, NOT_FOUND_METADATA } from '@/lib/seo';
 import { buildCollectionPageSchema } from '@/lib/schema';
+import { expandColorListings } from '@/lib/variants';
 import DataInitializer from '@/components/DataInitializer';
 import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import CategoryBanner from '@/components/category/CategoryBanner';
@@ -60,13 +61,14 @@ export default async function SlippersCategoryPage({ params, searchParams }: Pag
     return type === 'slippers' && normalizeCategory(p.category as string) === def.category;
   });
 
+  const listings = expandColorListings(categoryProducts);
   const requestedPage = parseInt(searchParams?.page || '1', 10);
-  const totalPages = Math.max(1, Math.ceil(categoryProducts.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(listings.length / PAGE_SIZE));
   const currentPage = Math.min(
     Math.max(1, Number.isNaN(requestedPage) ? 1 : requestedPage),
     totalPages
   );
-  const pagedProducts = categoryProducts.slice(
+  const pagedListings = listings.slice(
     (currentPage - 1) * PAGE_SIZE,
     currentPage * PAGE_SIZE
   );
@@ -102,7 +104,7 @@ export default async function SlippersCategoryPage({ params, searchParams }: Pag
       </div>
       <CategoryBanner def={def} image={bannerImage} eyebrow="✦ The Footwear Collection" />
       <ProductGrid
-        products={pagedProducts}
+        listings={pagedListings}
         currentPage={currentPage}
         totalPages={totalPages}
         basePath={`/slippers/${def.slug}`}

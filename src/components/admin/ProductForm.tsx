@@ -59,6 +59,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
     stock: p?.stock !== undefined ? String(p.stock) : '',
     description: p?.description || '',
     isNew: p?.isNew || false,
+    isBestSeller: p?.isBestSeller || false,
     sizes: p?.sizes ? [...p.sizes] : ([] as number[]),
     colors: p?.colors ? [...p.colors] : ([] as string[]),
   });
@@ -161,7 +162,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
         delete next[key];
         return next;
       }
-      return { ...map, [key]: '0' };
+      return { ...map, [key]: '1' };
     });
   };
 
@@ -306,6 +307,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
         colorImages: validColorImages,
         description: form.description,
         isNew: form.isNew,
+        isBestSeller: isSlippers && form.isBestSeller,
         sizes: usesVariantStock ? [] : isSlippers ? form.sizes : [],
         colors: isSlippers ? form.colors : [],
         variantStock: usesVariantStock ? finalVariantStock : {},
@@ -474,6 +476,16 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
               />
               <span className="text-sm">Show &ldquo;New&rdquo; badge on product</span>
             </label>
+            {isSlippers && (
+              <label className="flex items-center gap-2 cursor-pointer mt-2">
+                <input
+                  type="checkbox"
+                  checked={form.isBestSeller}
+                  onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })}
+                />
+                <span className="text-sm">Mark as Best Seller (home page par show hoga)</span>
+              </label>
+            )}
           </div>
 
           {isSlippers && (

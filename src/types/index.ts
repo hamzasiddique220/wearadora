@@ -37,6 +37,8 @@ export interface Product {
    *  whenever it's in use. */
   variantStock?: Record<string, number>;
   isNew?: boolean;
+  /** Admin-controlled. Shows the badge and the home page Best Sellers section. */
+  isBestSeller?: boolean;
   tag?: string;
   createdAt: string;
 }

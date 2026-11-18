@@ -6,15 +6,15 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ProductCard from '@/components/shop/ProductCard';
 import EmptyState from '@/components/ui/EmptyState';
-import type { Product } from '@/types';
+import type { ColorListing } from '@/lib/variants';
 
 const ProductModal = dynamic(() => import('@/components/shop/ProductModal'), {
   ssr: false,
 });
 
 interface ProductGridProps {
-  /** Already-paginated slice of products to render on this page. */
-  products: Product[];
+  /** Already-paginated slice of product cards to render on this page. */
+  listings: ColorListing[];
   currentPage: number;
   totalPages: number;
   /** Category URL, e.g. '/jewelry/necklace' — pagination links append `?page=`. */
@@ -23,15 +23,15 @@ interface ProductGridProps {
 }
 
 export default function ProductGrid({
-  products,
+  listings,
   currentPage,
   totalPages,
   basePath,
   emptyMessage,
 }: ProductGridProps) {
-  const [selected, setSelected] = useState<Product | null>(null);
+  const [selected, setSelected] = useState<ColorListing | null>(null);
 
-  if (products.length === 0) {
+  if (listings.length === 0) {
     return (
       <div className="max-w-[1400px] mx-auto px-3 sm:px-6 md:px-12 py-8 md:py-12">
         <EmptyState message={emptyMessage} />
@@ -44,11 +44,12 @@ export default function ProductGrid({
   return (
     <div className="max-w-[1400px] mx-auto px-3 sm:px-6 md:px-12 py-8 md:py-12">
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 md:gap-4">
-        {products.map((p, i) => (
+        {listings.map((listing, i) => (
           <ProductCard
-            key={p.id}
-            product={p}
-            onClick={() => setSelected(p)}
+            key={`${listing.product.id}-${listing.color ?? ''}`}
+            product={listing.product}
+            color={listing.color}
+            onClick={() => setSelected(listing)}
             delay={i * 0.03}
           />
         ))}
@@ -100,7 +101,11 @@ export default function ProductGrid({
         </nav>
       )}
 
-      <ProductModal product={selected} onClose={() => setSelected(null)} />
+      <ProductModal
+        product={selected?.product ?? null}
+        initialColor={selected?.color}
+        onClose={() => setSelected(null)}
+      />
     </div>
   );
 }

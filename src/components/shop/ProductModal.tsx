@@ -27,10 +27,12 @@ import { trackAddToCart } from '@/lib/analytics';
 
 interface ProductModalProps {
   product: Product | null;
+  /** Color to open with, e.g. the color of the card that was clicked. */
+  initialColor?: string;
   onClose: () => void;
 }
 
-export default function ProductModal({ product, onClose }: ProductModalProps) {
+export default function ProductModal({ product, initialColor, onClose }: ProductModalProps) {
   const addToCart = useCartStore((state) => state.addItem);
   const toggleWishlist = useWishlistStore((state) => state.toggle);
   const isWishlisted = useWishlistStore((state) =>
@@ -46,9 +48,9 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
     // Default to the first color so sizes are visible immediately, matching
     // the full product page.
     setSelectedSize(undefined);
-    setSelectedColor(product?.colors?.[0]);
+    setSelectedColor(initialColor ?? product?.colors?.[0]);
     setActiveImage(0);
-  }, [product?.id, product?.colors]);
+  }, [product?.id, product?.colors, initialColor]);
 
   const galleryImages = useMemo(() => {
     if (!product) return [];
@@ -363,7 +365,9 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
           </div>
 
           <Link
-            href={`/product/${productHandle(product)}`}
+            href={`/product/${productHandle(product)}${
+              selectedColor ? `?color=${encodeURIComponent(selectedColor)}` : ''
+            }`}
             onClick={onClose}
             className="flex items-center justify-center gap-2 text-[11px] tracking-[0.25em] uppercase text-bronze hover:text-charcoal border-b border-bronze/40 hover:border-charcoal pb-1 mb-6 w-fit mx-auto transition"
           >

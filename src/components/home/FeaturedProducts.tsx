@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Product, ProductType } from '@/types';
 import { getProductType } from '@/lib/constants';
+import { expandColorListings, type ColorListing } from '@/lib/variants';
 import ProductCard from '@/components/shop/ProductCard';
 import EmptyState from '@/components/ui/EmptyState';
 import Loading from '@/components/ui/Loading';
@@ -41,7 +42,7 @@ export default function FeaturedProducts({
   limit = 8,
   theme = 'light',
 }: FeaturedProductsProps) {
-  const [selected, setSelected] = useState<Product | null>(null);
+  const [selected, setSelected] = useState<ColorListing | null>(null);
 
   const filtered = useMemo(() => {
     const list = productType
@@ -50,7 +51,7 @@ export default function FeaturedProducts({
             (p.productType || getProductType(p.category as string)) === productType
         )
       : products;
-    return list.slice(0, limit);
+    return expandColorListings(list).slice(0, limit);
   }, [products, productType, limit]);
 
   const isDark = theme === 'dark';
@@ -103,11 +104,12 @@ export default function FeaturedProducts({
             <EmptyState message="No products yet. Admin needs to add products first." />
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 md:gap-4">
-              {filtered.map((p, i) => (
+              {filtered.map((listing, i) => (
                 <ProductCard
-                  key={p.id}
-                  product={p}
-                  onClick={() => setSelected(p)}
+                  key={`${listing.product.id}-${listing.color ?? ''}`}
+                  product={listing.product}
+                  color={listing.color}
+                  onClick={() => setSelected(listing)}
                   delay={i * 0.05}
                   theme={theme}
                 />
@@ -117,7 +119,11 @@ export default function FeaturedProducts({
         </div>
       </section>
 
-      <ProductModal product={selected} onClose={() => setSelected(null)} />
+      <ProductModal
+        product={selected?.product ?? null}
+        initialColor={selected?.color}
+        onClose={() => setSelected(null)}
+      />
     </>
   );
 }

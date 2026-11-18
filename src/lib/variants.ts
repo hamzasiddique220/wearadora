@@ -1,4 +1,21 @@
+import type { Product } from '@/types';
+
 const SEP = '__';
+
+/** One card in a product listing. `color` is set when the card shows a single
+ *  color of a product that comes in several. */
+export interface ColorListing {
+  product: Product;
+  color?: string;
+}
+
+/** Gives every color of a multi-color product its own listing entry. */
+export const expandColorListings = (products: Product[]): ColorListing[] =>
+  products.flatMap((product): ColorListing[] =>
+    product.colors && product.colors.length > 1
+      ? product.colors.map((color) => ({ product, color }))
+      : [{ product }]
+  );
 
 /** Accepts persisted numeric stock (Firestore) or in-progress string values
  *  (admin form inputs, which need to hold raw/empty text while typing). */
@@ -36,6 +53,13 @@ export const stockForVariant = (
   if (!variantStock || !color || size === undefined) return 0;
   return toNum(variantStock[variantKey(color, size)]);
 };
+
+/** Total stock of one color across all of its sizes. */
+export const stockForColor = (variantStock: StockMap, color: string): number =>
+  sizesForColor(variantStock, color).reduce(
+    (sum, size) => sum + stockForVariant(variantStock, color, size),
+    0
+  );
 
 /** Sum of all non-negative variant stock counts — the product's total stock. */
 export const totalVariantStock = (variantStock: StockMap): number => {

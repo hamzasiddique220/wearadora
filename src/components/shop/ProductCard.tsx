@@ -10,13 +10,15 @@ import { useWishlistStore } from '@/lib/stores/wishlist';
 import { useUIStore } from '@/lib/stores/ui';
 import { formatPrice, productHandle } from '@/lib/utils';
 import { getProductType, COLOR_HEX } from '@/lib/constants';
-import { allVariantSizes } from '@/lib/variants';
+import { allVariantSizes, sizesForColor, stockForColor } from '@/lib/variants';
 import { heartBurst } from '@/lib/heartBurst';
 import { trackAddToCart } from '@/lib/analytics';
 import { useRouter } from 'next/navigation';
 
 interface ProductCardProps {
   product: Product;
+  /** Card represents only this color of a multi-color product. */
+  color?: string;
   onClick: () => void;
   delay?: number;
   /** Card sits on a dark (e.g. charcoal) background — swaps text colors that would otherwise fail contrast. */
@@ -25,6 +27,7 @@ interface ProductCardProps {
 
 export default function ProductCard({
   product,
+  color,
   onClick,
   delay = 0,
   theme = 'light',
@@ -37,7 +40,7 @@ export default function ProductCard({
   const showToast = useUIStore((state) => state.showToast);
   const [primaryError, setPrimaryError] = useState(false);
   const [hoverError, setHoverError] = useState(false);
-  const [cardColor, setCardColor] = useState<string | undefined>(undefined);
+  const [cardColor, setCardColor] = useState<string | undefined>(color);
 
   const productType =
     product.productType || getProductType(product.category as string);
@@ -46,7 +49,9 @@ export default function ProductCard({
     isSlippers &&
     ((product.sizes && product.sizes.length > 0) ||
       (product.colors && product.colors.length > 0));
-  const outOfStock = product.stock === 0;
+  const displayName = color ? `${product.name} - ${color}` : product.name;
+  const listedStock = color ? stockForColor(product.variantStock, color) : product.stock;
+  const outOfStock = listedStock === 0;
 
   const colorPreviewImage = cardColor ? product.colorImages?.[cardColor] : undefined;
   const primaryImage =
@@ -60,11 +65,15 @@ export default function ProductCard({
   const hasDiscount =
     typeof product.originalPrice === 'number' &&
     product.originalPrice > product.price;
-  const hasLowStock = product.stock > 0 && product.stock <= 3;
+  const hasLowStock = listedStock > 0 && listedStock <= 3;
   const hasColors = isSlippers && !!product.colors && product.colors.length > 0;
   // Per-color variant stock replaced the flat `sizes` list once a product
   // has colors — fall back to the flat list only when it doesn't.
-  const cardSizes = hasColors ? allVariantSizes(product.variantStock) : product.sizes || [];
+  const cardSizes = color
+    ? sizesForColor(product.variantStock, color)
+    : hasColors
+      ? allVariantSizes(product.variantStock)
+      : product.sizes || [];
 
   // Carry a color chosen right on the card into the product page, so sizes
   // are visible immediately there without an extra click.
@@ -124,7 +133,7 @@ export default function ProductCard({
           <>
             <Image
               src={primaryImage}
-              alt={`${product.name} — handcrafted ${product.category} by Wear Adora Pakistan`}
+              alt={`${displayName} — handcrafted ${product.category} by Wear Adora Pakistan`}
               fill
               sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
               loading="lazy"
@@ -151,6 +160,11 @@ export default function ProductCard({
           {outOfStock && (
             <span className="bg-charcoal text-cream text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
               Sold Out
+            </span>
+          )}
+          {product.isBestSeller && !outOfStock && (
+            <span className="bg-charcoal text-cream text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
+              Best Seller
             </span>
           )}
           {product.isNew && !outOfStock && (
@@ -219,7 +233,7 @@ export default function ProductCard({
           </div>
           {hasLowStock && (
             <div className="text-[9px] tracking-[0.18em] md:tracking-[0.2em] uppercase text-[#c94b4b] shrink-0">
-              Only {product.stock} left
+              Only {listedStock} left
             </div>
           )}
         </div>
@@ -227,7 +241,7 @@ export default function ProductCard({
           href={detailHref}
           className="block font-serif text-base md:text-lg leading-tight mb-1.5 md:mb-2 hover:text-bronze transition-colors line-clamp-2"
         >
-          {product.name}
+          {displayName}
         </Link>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-1.5 md:gap-2 flex-wrap">
@@ -238,7 +252,7 @@ export default function ProductCard({
               </span>
             )}
           </div>
-          {hasColors && (
+          {hasColors && !color && (
             <div className="flex gap-1.5">
               {product.colors!.slice(0, 5).map((c) => {
                 const selected = cardColor === c;

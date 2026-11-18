@@ -41,12 +41,27 @@ export default function HomeShell({
   const jewelryEnabled = storeLoading
     ? initialJewelryEnabled
     : storeJewelryEnabled;
+  const bestSellers = products.filter((p) => p.isBestSeller);
 
   return (
     <>
       <Hero />
       <StatsBar />
       <CategoriesGrid />
+
+      {bestSellers.length > 0 && (
+        <FeaturedProducts
+          products={bestSellers}
+          loading={loading}
+          productType="slippers"
+          eyebrow="✦ Customer Favorites"
+          title="Best Selling Slippers"
+          description="Our most loved footwear, chosen again and again by Wear Adora customers."
+          viewAllHref="/slippers"
+          viewAllLabel="Shop All Slippers"
+          limit={20}
+        />
+      )}
 
       <FeaturedProducts
         products={products}
@@ -57,7 +72,7 @@ export default function HomeShell({
         description="Handcrafted footwear with embellished detailing — where contemporary design meets lasting comfort."
         viewAllHref="/slippers"
         viewAllLabel="Shop Ladies Shoes"
-        limit={8}
+        limit={20}
       />
 
       {jewelryEnabled && (
@@ -70,7 +85,7 @@ export default function HomeShell({
           description="Timeless pieces crafted for those who appreciate refined elegance and heritage craftsmanship."
           viewAllHref="/jewelry"
           viewAllLabel="Shop Jewellery"
-          limit={8}
+          limit={20}
           theme="dark"
         />
       )}

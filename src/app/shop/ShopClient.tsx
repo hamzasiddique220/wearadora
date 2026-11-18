@@ -6,6 +6,7 @@ import { Search } from 'lucide-react';
 import { useVisibleProductsData } from '@/lib/stores/data';
 import { Product } from '@/types';
 import { normalizeCategory } from '@/lib/constants';
+import { expandColorListings, type ColorListing } from '@/lib/variants';
 import ProductCard from '@/components/shop/ProductCard';
 import EmptyState from '@/components/ui/EmptyState';
 import Loading from '@/components/ui/Loading';
@@ -30,7 +31,7 @@ function ShopContent({ initialProducts }: ShopClientProps) {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const deferredQuery = useDeferredValue(searchQuery);
-  const [selected, setSelected] = useState<Product | null>(null);
+  const [selected, setSelected] = useState<ColorListing | null>(null);
 
   useEffect(() => {
     // Client-side URL param read (avoids `useSearchParams` which suspends
@@ -66,6 +67,11 @@ function ShopContent({ initialProducts }: ShopClientProps) {
       return matchCat && matchSearch;
     });
   }, [products, selectedCategory, deferredQuery]);
+
+  const listings = useMemo(
+    () => expandColorListings(filteredProducts),
+    [filteredProducts]
+  );
 
   return (
     <>
@@ -124,11 +130,12 @@ function ShopContent({ initialProducts }: ShopClientProps) {
           <EmptyState message="No products found. Try a different search or category." />
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
-            {filteredProducts.map((p, i) => (
+            {listings.map((listing, i) => (
               <ProductCard
-                key={p.id}
-                product={p}
-                onClick={() => setSelected(p)}
+                key={`${listing.product.id}-${listing.color ?? ''}`}
+                product={listing.product}
+                color={listing.color}
+                onClick={() => setSelected(listing)}
                 delay={i * 0.03}
               />
             ))}
@@ -136,7 +143,11 @@ function ShopContent({ initialProducts }: ShopClientProps) {
         )}
       </div>
 
-      <ProductModal product={selected} onClose={() => setSelected(null)} />
+      <ProductModal
+        product={selected?.product ?? null}
+        initialColor={selected?.color}
+        onClose={() => setSelected(null)}
+      />
     </>
   );
 }

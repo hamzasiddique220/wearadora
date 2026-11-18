@@ -15,6 +15,7 @@ import {
 } from '@/lib/constants';
 import { jewelryCategoryHref } from '@/lib/categories';
 import { slippersCategoryHref } from '@/lib/footwearCategories';
+import { expandColorListings, type ColorListing } from '@/lib/variants';
 import ProductCard from '@/components/shop/ProductCard';
 import EmptyState from '@/components/ui/EmptyState';
 import Loading from '@/components/ui/Loading';
@@ -61,7 +62,7 @@ function CategoryContent({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const deferredQuery = useDeferredValue(searchQuery);
-  const [selected, setSelected] = useState<Product | null>(null);
+  const [selected, setSelected] = useState<ColorListing | null>(null);
   const [heroIndex, setHeroIndex] = useState(0);
 
   const slideshow = useMemo(() => {
@@ -125,6 +126,11 @@ function CategoryContent({
       return matchCat && matchSearch;
     });
   }, [products, selectedCategory, deferredQuery, productType]);
+
+  const listings = useMemo(
+    () => expandColorListings(filteredProducts),
+    [filteredProducts]
+  );
 
   return (
     <>
@@ -326,11 +332,12 @@ function CategoryContent({
           />
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 md:gap-4">
-            {filteredProducts.map((p, i) => (
+            {listings.map((listing, i) => (
               <ProductCard
-                key={p.id}
-                product={p}
-                onClick={() => setSelected(p)}
+                key={`${listing.product.id}-${listing.color ?? ''}`}
+                product={listing.product}
+                color={listing.color}
+                onClick={() => setSelected(listing)}
                 delay={i * 0.03}
               />
             ))}
@@ -338,7 +345,11 @@ function CategoryContent({
         )}
       </div>
 
-      <ProductModal product={selected} onClose={() => setSelected(null)} />
+      <ProductModal
+        product={selected?.product ?? null}
+        initialColor={selected?.color}
+        onClose={() => setSelected(null)}
+      />
     </>
   );
 }

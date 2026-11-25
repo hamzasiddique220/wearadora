@@ -75,7 +75,19 @@ async function fetchJson<T>(
     try {
       const res = await fetch(url, { ...init, signal: controller.signal });
       clearTimeout(timer);
-      if (!res.ok) return null;
+      if (!res.ok) {
+        // 404 = "no such document", a normal outcome for lookups. Anything
+        // else (e.g. 400 FAILED_PRECONDITION "The query requires an index",
+        // 403 from the rules) is logged with Firestore's message — which
+        // for a missing index includes the console link to create it.
+        if (res.status !== 404) {
+          const body = await res.text().catch(() => '');
+          console.error(
+            `[firestoreRest] HTTP ${res.status} for ${new URL(url).pathname.split('/documents')[1] || url}: ${body.slice(0, 500)}`
+          );
+        }
+        return null;
+      }
       return (await res.json()) as T;
     } catch (err) {
       clearTimeout(timer);
@@ -106,8 +118,10 @@ export async function fetchProduct(id: string): Promise<Product | null> {
 
 /**
  * Look up a product whose `slug` field equals the given value using a
- * Firestore structured query — direct, indexed, and not cached so a freshly
- * saved product is found immediately.
+ * Firestore structured query — direct and indexed. Cached briefly (60s) so a
+ * shared Node host with only 2 worker threads (see next.config.mjs) isn't
+ * doing a live Firestore round trip on every single product page view; a
+ * freshly saved product shows up within a minute instead of instantly.
  */
 async function fetchProductBySlug(slug: string): Promise<Product | null> {
   if (!BASE) return null;
@@ -117,7 +131,7 @@ async function fetchProductBySlug(slug: string): Promise<Product | null> {
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        cache: 'no-store',
+        next: { revalidate: 60 },
         body: JSON.stringify({
           structuredQuery: {
             from: [{ collectionId: 'products' }],
@@ -128,6 +142,12 @@ async function fetchProductBySlug(slug: string): Promise<Product | null> {
                 value: { stringValue: slug },
               },
             },
+            // Slugs are now enforced unique at write time (see
+            // productService.ensureUniqueSlug), but order deterministically
+            // by document id as a safety net for any pre-existing collision
+            // so a given slug always resolves to the same product instead of
+            // flipping between requests.
+            orderBy: [{ field: { fieldPath: '__name__' } }],
             limit: 1,
           },
         }),
@@ -182,6 +202,8 @@ export async function fetchSiteSettings(): Promise<SiteSettings | null> {
  * (search-result stars). Queries with a single equality filter (`productId`)
  * only, no `orderBy`, so it never needs a composite index; approval status is
  * filtered client-side after the fetch, same as the realtime listener does.
+ * Cached for 60s — this only feeds SEO structured data, not visible UI, so it
+ * doesn't need a live Firestore hit on every page view.
  */
 export async function fetchProductReviewSummary(
   productId: string
@@ -193,15 +215,18 @@ export async function fetchProductReviewSummary(
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        cache: 'no-store',
+        next: { revalidate: 60 },
         body: JSON.stringify({
           structuredQuery: {
             from: [{ collectionId: 'reviews' }],
+            // status filter is required by the Firestore rules.
             where: {
-              fieldFilter: {
-                field: { fieldPath: 'productId' },
-                op: 'EQUAL',
-                value: { stringValue: productId },
+              compositeFilter: {
+                op: 'AND',
+                filters: [
+                  { fieldFilter: { field: { fieldPath: 'productId' }, op: 'EQUAL', value: { stringValue: productId } } },
+                  { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'approved' } } },
+                ],
               },
             },
             limit: 1000,
@@ -209,7 +234,10 @@ export async function fetchProductReviewSummary(
         }),
       }
     );
-    const approved = (rows || [])
+    // null = the request failed (already logged by fetchJson) — return null
+    // so the page renders without a rating instead of claiming "0 reviews".
+    if (rows === null) return null;
+    const approved = rows
       .filter((r) => r.document?.fields)
       .map((r) => fromDocument<Review>(r.document!))
       .filter((r) => r.status === 'approved' && typeof r.rating === 'number');

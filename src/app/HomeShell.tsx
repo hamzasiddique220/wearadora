@@ -1,8 +1,11 @@
 'use client';
 
+import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useVisibleProductsData } from '@/lib/stores/data';
 import Hero from '@/components/home/Hero';
+import HomeIntro from '@/components/home/HomeIntro';
+import { getFootwearSizeRange } from '@/lib/sizeRange';
 import type { Product } from '@/types';
 
 // Below-fold sections are dynamic-imported so the initial JS payload only
@@ -13,6 +16,7 @@ const CategoriesGrid = dynamic(() => import('@/components/home/CategoriesGrid'))
 const FeaturedProducts = dynamic(() => import('@/components/home/FeaturedProducts'));
 const StorySection = dynamic(() => import('@/components/home/StorySection'));
 const Testimonials = dynamic(() => import('@/components/home/Testimonials'));
+const HomeFaq = dynamic(() => import('@/components/home/HomeFaq'));
 
 interface HomeShellProps {
   /**
@@ -43,8 +47,11 @@ export default function HomeShell({
     : storeJewelryEnabled;
   const bestSellers = products.filter((p) => p.isBestSeller);
 
+  const sizeRange = useMemo(() => getFootwearSizeRange(products), [products]);
+
   return (
     <>
+      <HomeIntro jewelryEnabled={jewelryEnabled} />
       <Hero />
       <StatsBar />
       <CategoriesGrid />
@@ -57,7 +64,7 @@ export default function HomeShell({
           eyebrow="✦ Customer Favorites"
           title="Best Selling Slippers"
           description="Our most loved footwear, chosen again and again by Wear Adora customers."
-          viewAllHref="/slippers"
+          viewAllHref="/shoes"
           viewAllLabel="Shop All Slippers"
           limit={20}
         />
@@ -70,9 +77,10 @@ export default function HomeShell({
         eyebrow="✦ Signature Footwear"
         title="Slides & Heels"
         description="Handcrafted footwear with embellished detailing — where contemporary design meets lasting comfort."
-        viewAllHref="/slippers"
+        viewAllHref="/shoes"
         viewAllLabel="Shop Ladies Shoes"
         limit={20}
+        headingId="footwear"
       />
 
       {jewelryEnabled && (
@@ -80,18 +88,20 @@ export default function HomeShell({
           products={products}
           loading={loading}
           productType="jewelry"
-          eyebrow="✦ Jewelry Collection"
-          title="Handcrafted Jewelry"
-          description="Timeless pieces crafted for those who appreciate refined elegance and heritage craftsmanship."
+          eyebrow="✦ Jewellery Collection"
+          title="Handcrafted American Diamond Jewellery"
+          description="Handcrafted American diamond jewellery in polished gold-, silver- and rose-tone finishes."
           viewAllHref="/jewelry"
           viewAllLabel="Shop Jewellery"
           limit={20}
           theme="dark"
+          headingId="jewelry"
         />
       )}
 
       <StorySection />
       <Testimonials />
+      <HomeFaq jewelryEnabled={jewelryEnabled} sizeRange={sizeRange} />
     </>
   );
 }

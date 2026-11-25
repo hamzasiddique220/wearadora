@@ -13,9 +13,9 @@ interface CategoryTile {
 }
 
 const CATEGORY_TILES: CategoryTile[] = [
-  { name: 'Slides', href: '/slippers/slides', kind: 'shoe' },
-  { name: 'Heels', href: '/slippers/heels', kind: 'shoe' },
-  { name: 'Sandal', href: '/slippers/sandals', kind: 'shoe' },
+  { name: 'Slides', href: '/shoes/slides', kind: 'shoe' },
+  { name: 'Heels', href: '/shoes/heels', kind: 'shoe' },
+  { name: 'Sandal', href: '/shoes/sandals', kind: 'shoe' },
   { name: 'Necklace', href: '/jewelry/necklace', kind: 'jewel' },
   { name: 'Ring', href: '/jewelry/rings', kind: 'jewel' },
   { name: 'Earring', href: '/jewelry/earrings', kind: 'jewel' },
@@ -36,7 +36,7 @@ export default function CategoriesGrid() {
             <span className="text-[10px] tracking-[0.35em] md:tracking-[0.4em] uppercase text-bronze">
               ✦ Explore
             </span>
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light mt-2">
+            <h2 id="categories" className="scroll-mt-28 font-serif text-3xl sm:text-4xl md:text-5xl font-light mt-2">
               Shop by Category
             </h2>
           </div>

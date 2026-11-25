@@ -6,8 +6,9 @@ import { CustomerInfo } from '@/types';
 import { useCartStore } from '@/lib/stores/cart';
 import { useUIStore } from '@/lib/stores/ui';
 import { orderService } from '@/lib/services/orders';
+import { productService } from '@/lib/services/products';
 import { generateOrderId, formatDate, formatPrice } from '@/lib/utils';
-import { STORE_CONFIG, getDeliveryFee } from '@/lib/constants';
+import { STORE_CONFIG, getDeliveryFee, ORDER_LIMITS, sanitizePhone } from '@/lib/constants';
 import { trackPurchase } from '@/lib/analytics';
 import Modal from '@/components/ui/Modal';
 
@@ -21,6 +22,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
   const subtotal = useCartStore((state) => state.getTotal());
   const itemCount = useCartStore((state) => state.getCount());
   const clearCart = useCartStore((state) => state.clearCart);
+  const syncPrices = useCartStore((state) => state.syncPrices);
   const showToast = useUIStore((state) => state.showToast);
 
   const deliveryFee = getDeliveryFee(subtotal);
@@ -63,13 +65,25 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
   };
 
   const validate = (): boolean => {
+    // Same limits the Firestore order rule enforces (ORDER_LIMITS), so a
+    // customer is told here instead of hitting a silent permission error.
     const newErrors: typeof errors = {};
-    if (!info.name.trim()) newErrors.name = 'Required';
+    const L = ORDER_LIMITS;
+    const len = (v: string | undefined) => (v || '').trim().length;
+    if (!len(info.name)) newErrors.name = 'Required';
+    else if (len(info.name) < L.name.min) newErrors.name = 'Please enter your full name';
+    else if (len(info.name) > L.name.max) newErrors.name = `Max ${L.name.max} characters`;
+    const phone = sanitizePhone(info.phone);
     if (!info.phone.trim()) newErrors.phone = 'Required';
-    else if (info.phone.replace(/\D/g, '').length < 10)
+    else if (phone.replace(/\D/g, '').length < 10 || phone.length < L.phone.min)
       newErrors.phone = 'Invalid phone number';
-    if (!info.address.trim()) newErrors.address = 'Required';
-    if (!info.city.trim()) newErrors.city = 'Required';
+    if (!len(info.address)) newErrors.address = 'Required';
+    else if (len(info.address) < L.address.min) newErrors.address = 'Please enter your full address';
+    else if (len(info.address) > L.address.max) newErrors.address = `Max ${L.address.max} characters`;
+    if (!len(info.city)) newErrors.city = 'Required';
+    else if (len(info.city) < L.city.min) newErrors.city = 'Please enter your city';
+    else if (len(info.city) > L.city.max) newErrors.city = `Max ${L.city.max} characters`;
+    if (len(info.notes) > L.notes.max) newErrors.notes = `Max ${L.notes.max} characters`;
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -106,28 +120,54 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
   const handleSubmit = async () => {
     if (!validate()) return;
 
+    // The Firestore rules check every line against the catalog with one
+    // lookup each, capped at 10 lines per order.
+    if (items.length > ORDER_LIMITS.maxLines) {
+      showToast('For more than 10 different items, please order on WhatsApp.', 'error');
+      return;
+    }
+
     setSubmitting(true);
     const orderId = generateOrderId();
     const dateDisplay = formatDate(new Date());
 
     try {
+      // Cart lines are price snapshots from add-to-cart; the rules reject
+      // orders whose prices no longer match the catalog. Re-price first and
+      // let the customer confirm the new total if anything changed.
+      const prices = await productService.getCurrentPrices(items.map((i) => i.id));
+      if (syncPrices(prices)) {
+        showToast('Some prices or items in your cart changed. Please review your total and place the order again.', 'error');
+        return;
+      }
+      // Recompute from the (unchanged) cart so the totals are exact.
+      const liveSubtotal = useCartStore.getState().getTotal();
+      const liveFee = getDeliveryFee(liveSubtotal);
+
       await orderService.create({
         orderId,
-        customer: info,
-        items,
-        subtotal,
-        deliveryFee,
-        total: grandTotal,
+        customer: {
+          name: info.name.trim(),
+          phone: sanitizePhone(info.phone),
+          address: info.address.trim(),
+          city: info.city.trim(),
+          notes: (info.notes || '').trim(),
+          mapLink: info.mapLink || '',
+        },
+        items: useCartStore.getState().items,
+        subtotal: liveSubtotal,
+        deliveryFee: liveFee,
+        total: liveSubtotal + liveFee,
         status: 'pending',
         createdAt: new Date().toISOString(),
         dateDisplay,
       });
 
-      trackPurchase({ orderId, items, value: grandTotal });
+      trackPurchase({ orderId, items, value: liveSubtotal + liveFee });
       setPlacedOrder({
         orderId,
         phone: info.phone,
-        total: grandTotal,
+        total: liveSubtotal + liveFee,
       });
       clearCart();
       showToast('Order placed successfully!');
@@ -303,6 +343,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             label="Order Notes (Optional)"
             value={info.notes || ''}
             onChange={(v) => setInfo({ ...info, notes: v })}
+            error={errors.notes}
             placeholder="Any special instructions..."
             multiline
           />

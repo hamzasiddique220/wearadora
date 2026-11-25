@@ -64,6 +64,24 @@ select:focus {
   border-color: var(--bronze) !important;
 }
 
+/* Visible keyboard focus everywhere (mouse clicks don't trigger
+   :focus-visible on links/buttons). Bronze-ink on cream = 5.3:1; a lighter
+   gold on the dark announcement bar / footer. */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[role='button']:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #7a5f3a;
+  outline-offset: 3px;
+}
+.bg-charcoal :focus-visible {
+  outline-color: #d9b876;
+}
+
 /* Grain texture overlay */
 .grain {
   position: relative;
@@ -224,7 +242,9 @@ select:focus {
   scrollbar-width: none;
 }
 
-@media (max-width: 768px) {
+/* 767px, not 768px: the hamburger is `md:hidden` (≥768px), so at exactly
+   768px both the nav and the menu button used to be hidden. */
+@media (max-width: 767px) {
   .hide-mobile {
     display: none !important;
   }
@@ -536,6 +556,20 @@ select:focus {
   margin: 0 0 1.5rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid rgba(139, 111, 71, 0.25);
+}
+
+/* By-line with <time> dates, injected right after the article H1. */
+.blog-article .blog-dates {
+  margin: -0.75rem 0 1.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: #5a4e42;
+}
+
+/* Deep links (#section-id) land below the sticky header. */
+.blog-article h2[id],
+.blog-article h3[id] {
+  scroll-margin-top: 150px;
 }
 
 .blog-article h2 {

@@ -44,11 +44,11 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=wearadora.appspot.com
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=123456789
 NEXT_PUBLIC_FIREBASE_APP_ID=1:123456789:web:abc123
 
-NEXT_PUBLIC_WHATSAPP_NUMBER=923112032415
+# WhatsApp/phone number is no longer an env var — it lives in CONTACT_PHONE (src/lib/constants.ts)
 NEXT_PUBLIC_STORE_NAME=WEARADORA
 NEXT_PUBLIC_STORE_TAGLINE=Adorned in Artistry
 
-NEXT_PUBLIC_ADMIN_PASSWORD=wearRUHAAFIDAZ321!@#
+# Admin login uses Firebase Auth + an admin custom claim (see README → Admin Access). No password env var.
 ```
 
 Firebase config ke values apni wali dalein.

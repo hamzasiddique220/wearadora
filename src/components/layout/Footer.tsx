@@ -4,7 +4,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Instagram, Facebook, Phone, Mail, MapPin } from 'lucide-react';
-import { STORE_CONFIG, SOCIAL_LINKS } from '@/lib/constants';
+import { STORE_CONFIG, SOCIAL_LINKS, CONTACT_PHONE, DELIVERY_TEXT } from '@/lib/constants';
+import { JEWELRY_CATEGORY_DEFS } from '@/lib/categories';
 import { useSiteSettingsData } from '@/lib/stores/data';
 import { trackContact } from '@/lib/analytics';
 
@@ -51,12 +52,14 @@ export default function Footer({ initialJewelryEnabled = false }: FooterProps) {
             aria-label={STORE_CONFIG.name}
             className="inline-block mb-2"
           >
+            {/* Wordmark only — the tagline is the real text just below
+                (the full PNG repeated it as tiny unreadable text). */}
             <Image
-              src="/wearadora-wordmark-light.png"
+              src="/wearadora-wordmark-light-notag.png"
               alt={STORE_CONFIG.name}
-              width={2600}
-              height={760}
-              className="h-14 sm:h-16 w-auto object-contain"
+              width={1446}
+              height={372}
+              className="h-10 sm:h-12 w-auto object-contain"
             />
           </Link>
           <div className="font-tagline text-[10px] tracking-[0.35em] sm:tracking-[0.4em] text-bronze uppercase mb-3 sm:mb-4">
@@ -64,7 +67,7 @@ export default function Footer({ initialJewelryEnabled = false }: FooterProps) {
           </div>
           <p className="text-[13px] sm:text-sm text-stone leading-relaxed max-w-md">
             {jewelryEnabled
-              ? 'Curated jewelry and artisan footwear for those who appreciate timeless elegance.'
+              ? 'Curated jewellery and artisan footwear for those who appreciate timeless elegance.'
               : 'Artisan handcrafted footwear for those who appreciate timeless elegance.'}
           </p>
         </div>
@@ -80,34 +83,28 @@ export default function Footer({ initialJewelryEnabled = false }: FooterProps) {
               </Link>
             </li>
             <li>
-              <Link href="/slippers/slides" className="hover:text-bronze">
+              <Link href="/shoes/slides" className="hover:text-bronze">
                 Slides
               </Link>
             </li>
             <li>
-              <Link href="/slippers/heels" className="hover:text-bronze">
+              <Link href="/shoes/heels" className="hover:text-bronze">
                 Heels
               </Link>
             </li>
             <li>
-              <Link href="/slippers/sandals" className="hover:text-bronze">
+              <Link href="/shoes/sandals" className="hover:text-bronze">
                 Sandals
               </Link>
             </li>
-            {jewelryEnabled && (
-              <>
-                <li>
-                  <Link href="/jewelry/necklace" className="hover:text-bronze">
-                    Necklaces
+            {jewelryEnabled &&
+              JEWELRY_CATEGORY_DEFS.map((def) => (
+                <li key={def.slug}>
+                  <Link href={`/jewelry/${def.slug}`} className="hover:text-bronze">
+                    {def.plural}
                   </Link>
                 </li>
-                <li>
-                  <Link href="/jewelry/rings" className="hover:text-bronze">
-                    Rings
-                  </Link>
-                </li>
-              </>
-            )}
+              ))}
           </ul>
         </div>
 
@@ -137,8 +134,18 @@ export default function Footer({ initialJewelryEnabled = false }: FooterProps) {
               </Link>
             </li>
             <li>
+              <Link href="/contact" className="hover:text-bronze">
+                Contact Us
+              </Link>
+            </li>
+            <li>
               <Link href="/privacy" className="hover:text-bronze">
                 Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="hover:text-bronze">
+                Terms &amp; Conditions
               </Link>
             </li>
           </ul>
@@ -152,7 +159,7 @@ export default function Footer({ initialJewelryEnabled = false }: FooterProps) {
             <li className="flex items-center gap-2">
               <Phone size={14} />
               <a
-                href={`tel:+92${STORE_CONFIG.whatsappNumber.slice(2)}`}
+                href={`tel:${CONTACT_PHONE.e164}`}
                 className="hover:text-bronze"
               >
                 {STORE_CONFIG.phoneDisplay}
@@ -165,7 +172,7 @@ export default function Footer({ initialJewelryEnabled = false }: FooterProps) {
               <MapPin size={14} /> {STORE_CONFIG.location}
             </li>
             <li className="text-xs text-stone/80 pt-1 leading-relaxed">
-              Delivery in {STORE_CONFIG.deliveryDays} · FREE on orders Rs{' '}
+              Delivery {DELIVERY_TEXT.summary} · FREE on orders Rs{' '}
               {STORE_CONFIG.freeDeliveryMinTotal.toLocaleString('en-PK')}+,
               otherwise Rs. {STORE_CONFIG.deliveryFee} · 7-day exchange &amp;
               refund

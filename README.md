@@ -111,10 +111,44 @@ npm run build
 npm start
 ```
 
+## Images in /public (WebP)
+
+Local images in `/public` are served as WebP. After adding or replacing a PNG/JPG there, run:
+
+```bash
+npm run convert:images
+```
+
+This needs Python 3 with Pillow (`pip install Pillow`). It writes a `.webp` next to each image (originals are kept), caps the size (wordmarks at 1300px, everything else at 1600px on the long edge), and regenerates `src/lib/localWebp.json`. The image loader (`src/lib/cloudinaryLoader.ts`) only swaps to the `.webp` for paths listed in that file, so an image you haven't converted yet still loads from the original. Cloudinary images don't need this; the loader already adds `f_auto,q_auto`.
+
 ## Admin Access
 
-- **URL:** `/admin/login`
-- **Default Password:** `wearRUHAAFIDAZ321!@#` (change in `.env.local`)
+- **URL:** `/admin/login`. Sign in with a Firebase Auth email/password account.
+- Admin access needs the custom claim `admin: true` on that account. Set it with:
+
+  ```bash
+  GOOGLE_APPLICATION_CREDENTIALS=/path/outside/repo/service-account.json \
+    npm run admin:claim -- someone@example.com
+  # remove access: npm run admin:claim -- someone@example.com --revoke
+  ```
+
+  The user must sign out and back in (or wait up to an hour) for a change to take effect.
+- Firestore rules check `request.auth.token.admin == true` on every admin read and write. The `/admin` pages are also gated by middleware and a server-side token check.
+- Never commit service-account keys. `.gitignore` blocks the common key filenames.
+
+## Security rules
+
+`firestore.rules` and `storage.rules` are deployed from the repo (`firebase.json`):
+
+```bash
+npm run test:rules                                 # emulator tests (needs Java)
+npx firebase deploy --only firestore:indexes       # composite indexes (firestore.indexes.json)
+npx firebase deploy --only firestore:rules         # add ,storage if Storage is enabled
+```
+
+The emulator does NOT enforce composite indexes. Any new query that combines `where()` with another `where()` or with `orderBy()` on a different field needs an entry in `firestore.indexes.json`, deployed and showing **Enabled** (Firebase Console → Firestore → Indexes) before the code that uses it ships.
+
+`npm run backup:firestore` dumps every collection to `/backups` (gitignored; contains customer data).
 
 ## Architecture Decisions
 

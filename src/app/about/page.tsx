@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: 'About Us | Wear Adora',
   description:
     'Wear Adora is a Pakistani online store offering affordable handcrafted artificial jewellery (American diamond / zircon) and 40+ years of ladies footwear, shipping nationwide from Karachi.',
+  alternates: { canonical: '/about' },
 };
 
 export default async function AboutPage() {
@@ -43,7 +44,7 @@ export default async function AboutPage() {
     {
       icon: <MapPin size={22} />,
       title: 'Made in Karachi',
-      desc: `Our workshop and branch are both in Karachi, Pakistan — shipping nationwide in ${STORE_CONFIG.deliveryDays}.`,
+      desc: 'Our workshop and warehouse are in Karachi; we sell online only and deliver across Pakistan.',
     },
   ];
 
@@ -110,12 +111,12 @@ export default async function AboutPage() {
           brands charge.
         </p>
         <div className="flex gap-3 justify-center flex-wrap">
-          <Link href="/slippers" className="hero-cta hero-cta--on-dark">
+          <Link href="/shoes" className="hero-cta hero-cta--on-dark">
             Shop Shoes
           </Link>
           {jewelryEnabled && (
             <Link href="/jewelry" className="hero-cta hero-cta--outline-on-dark">
-              Shop Jewelry
+              Shop Jewellery
             </Link>
           )}
         </div>
@@ -123,7 +124,7 @@ export default async function AboutPage() {
 
       <div className="mt-16 text-center text-sm text-mocha">
         Karachi-based · Delivery in {STORE_CONFIG.deliveryDays} · Free delivery
-        on orders Rs 4,500+ · WhatsApp orders on {STORE_CONFIG.phoneDisplay}
+        on orders Rs 4,500+ · WhatsApp orders on {STORE_CONFIG.whatsappDisplay}
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { fetchSiteSettings } from '@/lib/server/firestoreRest';
 export const metadata: Metadata = {
   title: 'About Us | Wear Adora',
   description:
-    'Wear Adora is a Pakistani online store offering affordable handcrafted artificial jewellery (American diamond / zircon) and 40+ years of ladies footwear, shipping nationwide from Karachi.',
+    'Wear Adora is a Pakistani online store offering affordable handcrafted artificial jewellery (American diamond / zircon), 40+ years of ladies footwear and premium ladies watches, shipping nationwide from Karachi.',
   alternates: { canonical: '/about' },
 };
 
@@ -67,7 +67,8 @@ export default async function AboutPage() {
           premium necklace sets, bridal choker sets, earrings and bracelets —
           alongside a family-run{' '}
           <strong className="text-charcoal">40+ years</strong> of ladies footwear
-          (slides, heels and sandals). Prices from around Rs. 499, free
+          (slides, heels and sandals), and now a collection of{' '}
+          <strong className="text-charcoal">premium ladies watches</strong>. Prices from around Rs. 499, free
           delivery on orders over Rs {STORE_CONFIG.freeDeliveryMinTotal.toLocaleString('en-PK')} and a 7-day return across Pakistan.
         </p>
       </div>
@@ -119,6 +120,9 @@ export default async function AboutPage() {
               Shop Jewellery
             </Link>
           )}
+          <Link href="/watches" className="hero-cta hero-cta--outline-on-dark">
+            Shop Watches
+          </Link>
         </div>
       </div>
 

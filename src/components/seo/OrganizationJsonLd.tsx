@@ -30,8 +30,8 @@ export default function OrganizationJsonLd({
 
   // Both are handcrafted; the jewellery is American diamond (artificial).
   const description = jewelryEnabled
-    ? 'Pakistani online store selling handcrafted ladies footwear (heels, sandals and slides) made in Karachi, and handcrafted American diamond (artificial) jewellery. Cash on delivery and nationwide delivery across Pakistan.'
-    : 'Pakistani online store selling handcrafted ladies footwear (heels, sandals and slides) made in Karachi. Cash on delivery and nationwide delivery across Pakistan.';
+    ? 'Pakistani online store selling handcrafted ladies footwear (heels, sandals and slides) made in Karachi, handcrafted American diamond (artificial) jewellery and premium ladies watches. Cash on delivery and nationwide delivery across Pakistan.'
+    : 'Pakistani online store selling handcrafted ladies footwear (heels, sandals and slides) made in Karachi, and premium ladies watches. Cash on delivery and nationwide delivery across Pakistan.';
 
   // Organization = brand-level entity. The @id lets other schema (Product,
   // Article) reference the same entity across pages so AI and Google merge

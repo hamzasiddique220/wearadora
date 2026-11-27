@@ -61,6 +61,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
     description: p?.description || '',
     isNew: p?.isNew || false,
     isBestSeller: p?.isBestSeller || false,
+    soldCount: p?.soldCount ? String(p.soldCount) : '',
     sizes: p?.sizes ? [...p.sizes] : ([] as number[]),
     colors: p?.colors ? [...p.colors] : ([] as string[]),
   });
@@ -302,7 +303,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
         // previously-saved value on update — stripUndefined only removes
         // `undefined` keys, and a removed key would leave the old value in
         // Firestore untouched.
-        material: !isSlippers && form.material ? form.material : null,
+        material: productType === 'jewelry' && form.material ? form.material : null,
         price: priceNum,
         originalPrice: originalPriceNum > priceNum ? originalPriceNum : 0,
         stock: usesVariantStock
@@ -317,6 +318,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
         description: form.description,
         isNew: form.isNew,
         isBestSeller: isSlippers && form.isBestSeller,
+        soldCount: Math.max(0, parseInt(form.soldCount, 10) || 0),
         sizes: usesVariantStock ? [] : isSlippers ? form.sizes : [],
         colors: isSlippers ? form.colors : [],
         variantStock: usesVariantStock ? finalVariantStock : {},
@@ -421,6 +423,15 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
                     </option>
                   ))}
                 </optgroup>
+                <optgroup label="Watches">
+                  {PRODUCT_CATEGORIES.filter(
+                    (c) => getProductType(c) === 'watches'
+                  ).map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
             <div>
@@ -439,7 +450,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
             </div>
           </div>
 
-          {!isSlippers && (
+          {productType === 'jewelry' && (
             <div>
               <label className="text-[10px] tracking-[0.3em] uppercase text-mocha mb-2 block">
                 Material (optional)
@@ -496,6 +507,28 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
                   placeholder="e.g. 10"
                 />
               )}
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="product-sold-count"
+              className="text-[10px] tracking-[0.3em] uppercase text-mocha mb-2 block"
+            >
+              Sold Count
+            </label>
+            <input
+              id="product-sold-count"
+              type="number"
+              min="0"
+              step="1"
+              value={form.soldCount}
+              onChange={(e) => setForm({ ...form, soldCount: e.target.value })}
+              className="input-field"
+              placeholder="e.g. 25"
+            />
+            <div className="text-[10px] text-mocha mt-1">
+              Card aur product page par &ldquo;25 sold&rdquo; dikhega. Khali ya 0 ho to nahi dikhega.
             </div>
           </div>
 

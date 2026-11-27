@@ -19,6 +19,7 @@ import { formatPrice, productHandle } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { jewelryCategoryHref } from '@/lib/categories';
 import { slippersCategoryHref } from '@/lib/footwearCategories';
+import { WATCHES_BASE } from '@/lib/collections';
 
 interface HeaderProps {
   /**
@@ -96,6 +97,7 @@ export default function Header({ initialJewelryEnabled = false }: HeaderProps) {
           },
         ]
       : []),
+    { href: WATCHES_BASE, label: 'Watches' },
     { href: '/blog', label: 'Journal' },
     { href: '/about', label: 'About' },
   ];
@@ -114,6 +116,7 @@ export default function Header({ initialJewelryEnabled = false }: HeaderProps) {
           { label: 'Earring', href: jewelryCategoryHref('Earring') },
         ]
       : []),
+    { label: 'Watches', href: WATCHES_BASE },
   ];
 
   const closeAll = () => {
@@ -272,7 +275,7 @@ export default function Header({ initialJewelryEnabled = false }: HeaderProps) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={jewelryEnabled ? 'Search jewellery, shoes...' : 'Search shoes...'}
+                placeholder={jewelryEnabled ? 'Search jewellery, shoes, watches...' : 'Search shoes, watches...'}
                 className="flex-1 bg-transparent outline-none text-base md:text-lg font-serif"
               />
               <button

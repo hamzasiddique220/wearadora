@@ -55,8 +55,9 @@ export default function TermsPage() {
         // product photos and the real item, if you want one — not currently
         // stated anywhere on the site.
         <p>
-          We sell handcrafted ladies footwear (heels, sandals and slides) and
-          handcrafted American diamond jewellery. Our jewellery is artificial
+          We sell handcrafted ladies footwear (heels, sandals and slides),
+          handcrafted American diamond jewellery and premium ready-made ladies
+          watches. Our jewellery is artificial
           (fashion) jewellery with a gold-, silver- or rose-tone finish over a
           base metal; it is not solid gold and the stones are not real
           diamonds. Shoes use standard Pakistani/UK sizes and fit true to size.

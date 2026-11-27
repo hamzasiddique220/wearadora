@@ -8,11 +8,10 @@ import { Product } from '@/types';
 import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
 import { useUIStore } from '@/lib/stores/ui';
-import { formatPrice, productHandle } from '@/lib/utils';
+import { formatPrice, formatSold, productHandle } from '@/lib/utils';
 import { getProductType, COLOR_HEX } from '@/lib/constants';
-import { jewelryCategoryHref } from '@/lib/categories';
-import { slippersCategoryHref } from '@/lib/footwearCategories';
-import { allVariantSizes, sizesForColor, stockForColor } from '@/lib/variants';
+import { categoryHrefFor } from '@/lib/collections';
+import { stockForColor } from '@/lib/variants';
 import { heartBurst } from '@/lib/heartBurst';
 import { trackAddToCart } from '@/lib/analytics';
 import { useRouter } from 'next/navigation';
@@ -72,22 +71,19 @@ export default function ProductCard({
     product.originalPrice > product.price;
   const hasLowStock = listedStock > 0 && listedStock <= 3;
   const hasColors = isSlippers && !!product.colors && product.colors.length > 0;
-  // Per-color variant stock replaced the flat `sizes` list once a product
-  // has colors — fall back to the flat list only when it doesn't.
-  const cardSizes = color
-    ? sizesForColor(product.variantStock, color)
-    : hasColors
-      ? allVariantSizes(product.variantStock)
-      : product.sizes || [];
+  // Sizes are shown only on the product page; the card shows how many sold.
+  const soldLabel = formatSold(product.soldCount);
 
   // Carry a color chosen right on the card into the product page, so sizes
   // are visible immediately there without an extra click.
   const detailHref = cardColor
     ? `/product/${productHandle(product)}?color=${encodeURIComponent(cardColor)}`
     : `/product/${productHandle(product)}`;
-  const categoryHref = isSlippers
-    ? slippersCategoryHref(product.category as string)
-    : jewelryCategoryHref(product.category as string);
+  const categoryHref = categoryHrefFor(productType, product.category as string);
+  const imageAlt =
+    productType === 'watches'
+      ? `${displayName}, premium ladies watch by Wear Adora Pakistan`
+      : `${displayName} — handcrafted ${product.category} by Wear Adora Pakistan`;
 
   const handleColorSelect = (e: React.MouseEvent, color: string) => {
     e.preventDefault();
@@ -141,7 +137,7 @@ export default function ProductCard({
           <>
             <Image
               src={primaryImage}
-              alt={`${displayName} — handcrafted ${product.category} by Wear Adora Pakistan`}
+              alt={imageAlt}
               fill
               sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
               {...(priority ? { priority: true } : { loading: 'lazy' as const })}
@@ -290,9 +286,13 @@ export default function ProductCard({
             </div>
           )}
         </div>
-        {cardSizes.length > 0 && (
-          <div className="text-[9px] tracking-[0.2em] uppercase text-mocha mt-1.5">
-            Sizes: {cardSizes.join(', ')}
+        {soldLabel && (
+          <div
+            className={`text-[10px] tracking-[0.15em] uppercase mt-1.5 ${
+              isDark ? 'text-stone' : 'text-mocha'
+            }`}
+          >
+            {soldLabel}
           </div>
         )}
       </div>

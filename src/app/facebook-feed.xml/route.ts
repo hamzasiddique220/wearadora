@@ -22,6 +22,7 @@ export const revalidate = 3600;
 const GOOGLE_CATEGORY = {
   slippers: 'Apparel & Accessories > Shoes',
   jewelry: 'Apparel & Accessories > Jewelry',
+  watches: 'Apparel & Accessories > Jewelry > Watches',
 } as const;
 
 function escapeXml(input: unknown): string {
@@ -55,7 +56,9 @@ function buildItem(product: Product): string | null {
     product.stock && product.stock > 0 ? 'in stock' : 'out of stock';
   const description = cleanText(
     product.description ||
-      `Handcrafted ${product.category} by ${STORE_CONFIG.name}.`
+      (type === 'watches'
+        ? `Premium ladies watch by ${STORE_CONFIG.name}.`
+        : `Handcrafted ${product.category} by ${STORE_CONFIG.name}.`)
   );
 
   // When there's a strike-through original price, `price` = the higher
@@ -121,7 +124,7 @@ export async function GET(): Promise<Response> {
 <channel>
   <title>${escapeXml(STORE_CONFIG.name)} — Product Catalog</title>
   <link>${STORE_CONFIG.siteUrl}</link>
-  <description>Handcrafted ladies footwear and artificial jewellery from Wear Adora, Karachi.</description>
+  <description>Handcrafted ladies footwear, artificial jewellery and premium ladies watches from Wear Adora, Karachi.</description>
 ${items}
 </channel>
 </rss>

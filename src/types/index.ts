@@ -1,4 +1,4 @@
-export type ProductType = 'jewelry' | 'slippers';
+export type ProductType = 'jewelry' | 'slippers' | 'watches';
 
 /**
  * Jewellery material, set explicitly per product — never inferred from name or
@@ -48,6 +48,8 @@ export interface Product {
   isNew?: boolean;
   /** Admin-controlled. Shows the badge and the home page Best Sellers section. */
   isBestSeller?: boolean;
+  /** Admin-entered number of pieces sold, shown as "25 sold". Hidden when 0. */
+  soldCount?: number;
   tag?: string;
   /** Jewellery only. See ProductMaterial — unset/null if not confirmed. */
   material?: ProductMaterial | null;
@@ -88,6 +90,25 @@ export interface Order {
   status: OrderStatus;
   createdAt: string;
   dateDisplay: string;
+  /** True when placing this order took its items out of stock. */
+  stockDeducted?: boolean;
+  /** True while a cancelled order's items have been returned to stock. */
+  stockRestored?: boolean;
+  /** Set when the customer cancelled the order themselves. */
+  cancelledBy?: 'customer';
+  cancelledAt?: string;
+}
+
+/** What a customer may see about their own order on the cancel page. */
+export interface CustomerOrderView {
+  orderId: string;
+  dateDisplay: string;
+  status: OrderStatus;
+  total: number;
+  items: Pick<CartItem, 'name' | 'quantity' | 'price' | 'selectedSize' | 'selectedColor'>[];
+  /** Epoch ms after which the customer can no longer cancel. */
+  cancelDeadline: number;
+  canCancel: boolean;
 }
 
 export type ReviewStatus = 'pending' | 'approved' | 'rejected';
@@ -158,6 +179,7 @@ export interface SiteSettings {
   storyImage?: string;
   jewelryHero?: CategoryHeroOverride;
   slippersHero?: CategoryHeroOverride;
+  watchesHero?: CategoryHeroOverride;
   /** Master switch — when false, all jewellery pages, links, and products are hidden from the public site. */
   jewelryEnabled?: boolean;
   sale?: SiteSale;

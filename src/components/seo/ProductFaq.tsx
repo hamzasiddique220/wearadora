@@ -1,11 +1,11 @@
 import { STORE_CONFIG, DELIVERY_TEXT } from '@/lib/constants';
 import { buildFaqPageSchema } from '@/lib/schema';
 import type { CategoryFaq } from '@/lib/categories';
-import type { Product } from '@/types';
+import type { Product, ProductType } from '@/types';
 
 interface ProductFaqProps {
   product: Product;
-  isJewelry: boolean;
+  productType: ProductType;
 }
 
 /**
@@ -14,7 +14,8 @@ interface ProductFaqProps {
  * product.material when an admin has confirmed it). Never invents set
  * contents, occasion fit, or styling claims the data can't back up.
  */
-export default function ProductFaq({ product, isJewelry }: ProductFaqProps) {
+export default function ProductFaq({ product, productType }: ProductFaqProps) {
+  const isJewelry = productType === 'jewelry';
   const faqs: CategoryFaq[] = [];
 
   if (isJewelry) {
@@ -58,6 +59,13 @@ export default function ProductFaq({ product, isJewelry }: ProductFaqProps) {
       question: 'How should I store and care for this piece?',
       answer:
         'Put it on last (after perfume and makeup) and remove it first. Keep it away from water, sweat and perfume, wipe with a soft dry cloth after wearing, and store it separately in an airtight pouch or box to slow tarnishing.',
+    });
+  }
+  if (productType === 'watches') {
+    faqs.push({
+      question: 'How should I care for this watch?',
+      answer:
+        'Wipe the case and strap with a soft dry cloth after wearing, keep perfume and lotion off the strap, and keep it away from water unless the description says it is water resistant. Store it in its box when you are not wearing it.',
     });
   }
 

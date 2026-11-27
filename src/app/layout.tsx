@@ -70,17 +70,18 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await fetchSiteSettings();
   const jewelryEnabled = settings?.jewelryEnabled === true;
 
-  // Both footwear and jewellery are handcrafted; jewellery is American diamond.
+  // Footwear and jewellery are handcrafted (jewellery is American diamond);
+  // the ladies watches are premium ready-made pieces, never called handcrafted.
   const headline = jewelryEnabled
-    ? 'Handcrafted Shoes & American Diamond Jewellery'
-    : 'Handcrafted Ladies Footwear';
+    ? 'Handcrafted Shoes, Jewellery & Ladies Watches'
+    : 'Handcrafted Ladies Footwear & Watches';
   const defaultTitle = jewelryEnabled
     ? `${STORE_CONFIG.name} | ${headline}`
     : `${STORE_CONFIG.name} — ${headline} in Pakistan`;
 
   const description = jewelryEnabled
-    ? `Wear Adora — handcrafted heels, sandals and slides made in Karachi, and handcrafted American diamond jewellery. Cash on delivery across Pakistan, free delivery on Rs 4,500+.`
-    : `Wear Adora — 40+ years of handcrafted ladies footwear. Heels, sandals and slides made in Karachi. Cash on delivery across Pakistan, free delivery on Rs 4,500+.`;
+    ? `Wear Adora — handcrafted heels, sandals and slides made in Karachi, handcrafted American diamond jewellery and premium ladies watches. Cash on delivery across Pakistan, free delivery on Rs 4,500+.`
+    : `Wear Adora — 40+ years of handcrafted ladies footwear plus premium ladies watches. Heels, sandals and slides made in Karachi. Cash on delivery across Pakistan, free delivery on Rs 4,500+.`;
 
   const baseKeywords = [
     'wearadora',
@@ -91,6 +92,8 @@ export async function generateMetadata(): Promise<Metadata> {
     'sandals',
     'Karachi',
     'Pakistani shoes',
+    'ladies watches Pakistan',
+    'watches for women',
   ];
   const keywords = jewelryEnabled
     ? [
@@ -104,8 +107,8 @@ export async function generateMetadata(): Promise<Metadata> {
     : baseKeywords;
 
   const twitterDescription = jewelryEnabled
-    ? 'Handcrafted ladies shoes (40+ years of craft) and handcrafted American diamond jewellery.'
-    : 'Handcrafted ladies shoes. 40+ years of artisan experience.';
+    ? 'Handcrafted ladies shoes (40+ years of craft), handcrafted American diamond jewellery and premium ladies watches.'
+    : 'Handcrafted ladies shoes (40+ years of artisan experience) and premium ladies watches.';
 
   return {
     metadataBase: new URL(STORE_CONFIG.siteUrl),

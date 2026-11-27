@@ -122,9 +122,13 @@ export const JEWELRY_CATEGORIES = [
 
 export const SLIPPERS_CATEGORIES = ['Slides', 'Heels', 'Sandal'] as const;
 
+/** Premium ladies watches. One category for now, listed at /watches. */
+export const WATCH_CATEGORIES = ['Watches'] as const;
+
 export const PRODUCT_CATEGORIES = [
   ...JEWELRY_CATEGORIES,
   ...SLIPPERS_CATEGORIES,
+  ...WATCH_CATEGORIES,
 ] as const;
 
 export const SLIPPER_SIZES = [5, 6, 7, 8, 9, 10, 11, 12] as const;
@@ -170,9 +174,9 @@ export const ORDER_STATUSES = [
 export const getProductType = (category?: string): ProductType => {
   if (!category) return 'jewelry';
   const normalized = normalizeCategory(category);
-  return (SLIPPERS_CATEGORIES as readonly string[]).includes(normalized)
-    ? 'slippers'
-    : 'jewelry';
+  if ((SLIPPERS_CATEGORIES as readonly string[]).includes(normalized)) return 'slippers';
+  if ((WATCH_CATEGORIES as readonly string[]).includes(normalized)) return 'watches';
+  return 'jewelry';
 };
 
 const CATEGORY_ALIASES: Record<string, string> = {
@@ -203,6 +207,11 @@ const CATEGORY_ALIASES: Record<string, string> = {
   heels: 'Heels',
   sandal: 'Sandal',
   sandals: 'Sandal',
+  // Watch variations
+  watch: 'Watches',
+  watches: 'Watches',
+  'ladies watch': 'Watches',
+  'ladies watches': 'Watches',
 };
 
 export const normalizeCategory = (category?: string): string => {

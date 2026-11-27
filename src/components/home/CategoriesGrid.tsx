@@ -4,12 +4,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import Reveal from '@/components/ui/Reveal';
-import { useSiteSettingsData } from '@/lib/stores/data';
+import { useSiteSettingsData, useVisibleProductsData } from '@/lib/stores/data';
+import { productTypeOf, WATCHES_BASE } from '@/lib/collections';
 
 interface CategoryTile {
   name: string;
   href: string;
-  kind: 'shoe' | 'jewel';
+  kind: 'shoe' | 'jewel' | 'watch';
 }
 
 const CATEGORY_TILES: CategoryTile[] = [
@@ -20,13 +21,20 @@ const CATEGORY_TILES: CategoryTile[] = [
   { name: 'Ring', href: '/jewelry/rings', kind: 'jewel' },
   { name: 'Earring', href: '/jewelry/earrings', kind: 'jewel' },
   { name: 'Bangles', href: '/jewelry/bangles', kind: 'jewel' },
+  { name: 'Watches', href: WATCHES_BASE, kind: 'watch' },
 ];
 
 export default function CategoriesGrid() {
   const { settings } = useSiteSettingsData();
+  const { products } = useVisibleProductsData();
   const tiles = settings.jewelryEnabled
     ? CATEGORY_TILES
     : CATEGORY_TILES.filter((t) => t.kind !== 'jewel');
+  // Until a tile photo is uploaded in Settings, show the first watch's photo.
+  const firstWatch = products.find((p) => productTypeOf(p) === 'watches');
+  const fallbackImage: Record<string, string | undefined> = {
+    Watches: firstWatch?.images?.[0] || firstWatch?.image,
+  };
 
   return (
     <section className="py-14 md:py-20 px-4 sm:px-6 md:px-12 max-w-[1400px] mx-auto">
@@ -49,9 +57,9 @@ export default function CategoriesGrid() {
         </div>
       </Reveal>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 md:gap-4 perspective-1000">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-3 md:gap-4 perspective-1000">
         {tiles.map((cat, i) => {
-          const image = settings.categoryImages[cat.name] || '';
+          const image = settings.categoryImages[cat.name] || fallbackImage[cat.name] || '';
           const isProductImage =
             image.startsWith('/images/') || image.includes('cloudinary');
           const displayName = cat.name === 'Sandal' ? 'Sandals' : cat.name;

@@ -6,6 +6,12 @@ export const formatPrice = (price: number): string => {
 };
 
 /**
+ * "25 sold" label for the admin-entered sold count, or null when there is none
+ */
+export const formatSold = (count?: number): string | null =>
+  typeof count === 'number' && count > 0 ? `${count.toLocaleString('en-PK')} sold` : null;
+
+/**
  * Format date in Pakistani locale
  */
 export const formatDate = (date: Date | string): string => {

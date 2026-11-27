@@ -6,6 +6,7 @@ import { useVisibleProductsData } from '@/lib/stores/data';
 import Hero from '@/components/home/Hero';
 import HomeIntro from '@/components/home/HomeIntro';
 import { getFootwearSizeRange } from '@/lib/sizeRange';
+import { productTypeOf, WATCHES_BASE } from '@/lib/collections';
 import type { Product } from '@/types';
 
 // Below-fold sections are dynamic-imported so the initial JS payload only
@@ -46,6 +47,7 @@ export default function HomeShell({
     ? initialJewelryEnabled
     : storeJewelryEnabled;
   const bestSellers = products.filter((p) => p.isBestSeller);
+  const hasWatches = products.some((p) => productTypeOf(p) === 'watches');
 
   const sizeRange = useMemo(() => getFootwearSizeRange(products), [products]);
 
@@ -82,6 +84,21 @@ export default function HomeShell({
         limit={20}
         headingId="footwear"
       />
+
+      {hasWatches && (
+        <FeaturedProducts
+          products={products}
+          loading={loading}
+          productType="watches"
+          eyebrow="✦ The Watch Collection"
+          title="Premium Ladies Watches"
+          description="Elegant watches for women, chosen to finish every look and made to be gifted."
+          viewAllHref={WATCHES_BASE}
+          viewAllLabel="Shop Ladies Watches"
+          limit={20}
+          headingId="watches"
+        />
+      )}
 
       {jewelryEnabled && (
         <FeaturedProducts

@@ -13,8 +13,7 @@ import {
   JEWELRY_CATEGORIES,
   SLIPPERS_CATEGORIES,
 } from '@/lib/constants';
-import { jewelryCategoryHref } from '@/lib/categories';
-import { SHOES_BASE, slippersCategoryHref } from '@/lib/footwearCategories';
+import { categoryHrefFor, collectionFor } from '@/lib/collections';
 import { expandColorListings, type ColorListing } from '@/lib/variants';
 import ProductCard from '@/components/shop/ProductCard';
 import EmptyState from '@/components/ui/EmptyState';
@@ -107,7 +106,9 @@ function CategoryContent({
     () =>
       productType === 'jewelry'
         ? ['all', ...JEWELRY_CATEGORIES]
-        : ['all', ...SLIPPERS_CATEGORIES],
+        : productType === 'watches'
+          ? ['all']
+          : ['all', ...SLIPPERS_CATEGORIES],
     [productType]
   );
 
@@ -234,7 +235,7 @@ function CategoryContent({
     </>
   );
 
-  const basePath = productType === 'jewelry' ? '/jewelry' : SHOES_BASE;
+  const basePath = collectionFor(productType).href;
 
   return (
     <>
@@ -253,7 +254,8 @@ function CategoryContent({
           {/* py/-my give the 2px focus ring + 3px offset room inside the
               scroll container (overflow would otherwise clip it). */}
           <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-3 px-3 sm:-mx-1.5 sm:px-1.5 py-1.5 -my-1.5">
-            {subCategories.map((cat) => {
+            {/* A collection with a single category (watches) needs no chips. */}
+            {subCategories.length > 1 && subCategories.map((cat) => {
               const isActive = selectedCategory === cat;
               const className = `whitespace-nowrap px-4 py-2 text-[10px] tracking-[0.18em] md:tracking-[0.2em] uppercase border transition-all ${
                 isActive
@@ -262,10 +264,7 @@ function CategoryContent({
               }`;
               // Sub-categories are real SEO pages — link to them instead of
               // filtering client-side.
-              const categoryHref =
-                productType === 'jewelry'
-                  ? jewelryCategoryHref(cat)
-                  : slippersCategoryHref(cat);
+              const categoryHref = categoryHrefFor(productType, cat);
               return (
                 <Link
                   key={cat}

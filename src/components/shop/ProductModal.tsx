@@ -18,7 +18,7 @@ import { Product } from '@/types';
 import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
 import { useUIStore } from '@/lib/stores/ui';
-import { formatPrice, productHandle } from '@/lib/utils';
+import { formatPrice, formatSold, productHandle } from '@/lib/utils';
 import { getProductType, COLOR_HEX } from '@/lib/constants';
 import { sizesForColor, stockForVariant, totalVariantStock } from '@/lib/variants';
 import Modal from '@/components/ui/Modal';
@@ -201,6 +201,9 @@ export default function ProductModal({ product, initialColor, onClose }: Product
               ))}
             </div>
             <span className="text-xs text-mocha">Premium Quality</span>
+            {formatSold(product.soldCount) && (
+              <span className="text-xs text-mocha">• {formatSold(product.soldCount)}</span>
+            )}
           </div>
 
           <div className="flex items-baseline gap-2 md:gap-3 mb-5 md:mb-6 flex-wrap">

@@ -67,8 +67,14 @@ export function getHomeFaqs(
       id: 'faq-handcrafted',
       question: 'Are Wear Adora products handcrafted?',
       answer: jewelryEnabled
-        ? 'Yes. Every pair of heels, sandals and slides is handcrafted in our Karachi workshop, backed by 40+ years of shoemaking experience, and our American diamond jewellery is handcrafted too.'
-        : 'Yes. Every pair of heels, sandals and slides is handcrafted in our Karachi workshop, backed by 40+ years of shoemaking experience.',
+        ? 'Yes. Every pair of heels, sandals and slides is handcrafted in our Karachi workshop, backed by 40+ years of shoemaking experience, and our American diamond jewellery is handcrafted too. Our ladies watches are premium ready-made watches, not handmade.'
+        : 'Yes. Every pair of heels, sandals and slides is handcrafted in our Karachi workshop, backed by 40+ years of shoemaking experience. Our ladies watches are premium ready-made watches, not handmade.',
+    },
+    {
+      id: 'faq-watches',
+      question: 'Do you sell watches?',
+      answer:
+        'Yes. Alongside our shoes, we sell premium ladies watches on our Watches page, with the same cash on delivery, delivery times and 7-day return policy as everything else.',
     },
     {
       id: 'faq-whatsapp',

@@ -8,8 +8,7 @@ import {
 } from '@/lib/server/firestoreRest';
 import { STORE_CONFIG, getProductType } from '@/lib/constants';
 import { productHandle, formatPrice } from '@/lib/utils';
-import { jewelryCategoryHref } from '@/lib/categories';
-import { slippersCategoryHref } from '@/lib/footwearCategories';
+import { categoryHrefFor, collectionFor, productTypeOf } from '@/lib/collections';
 import DataInitializer from '@/components/DataInitializer';
 import Breadcrumbs from '@/components/layout/Breadcrumbs';
 import ProductDetail from './ProductDetail';
@@ -66,9 +65,12 @@ export async function generateMetadata({
     ? ''
     : ` – ${product.category}`;
   const trustSuffix = ' Free delivery on Rs 4,500+ orders & 7-day returns across Pakistan.';
+  const isWatch = productTypeOf(product) === 'watches';
   const baseDescription =
     product.description?.slice(0, 155) ||
-    `${product.name} — handcrafted ${product.category} from ${STORE_CONFIG.name}.`;
+    (isWatch
+      ? `${product.name}, a premium ladies watch from ${STORE_CONFIG.name}.`
+      : `${product.name} — handcrafted ${product.category} from ${STORE_CONFIG.name}.`);
   const description = `${baseDescription}${
     baseDescription.endsWith('.') ? '' : '.'
   }${trustSuffix}`;
@@ -94,7 +96,15 @@ export async function generateMetadata({
             ]
           : []),
       ]
-    : [
+    : isWatch
+      ? [
+          'ladies watches online Pakistan',
+          'women watches Pakistan',
+          'premium ladies watch',
+          'watch for women price in Pakistan',
+          'gift watch for her',
+        ]
+      : [
         `${product.category} online Pakistan`,
         'ladies shoes online Pakistan',
         'ladies footwear Pakistan',
@@ -183,12 +193,8 @@ export default async function ProductPage({ params }: PageProps) {
     )
     .slice(0, 4);
 
-  const categoryLabel = productType === 'jewelry' ? 'Jewellery' : 'Shoes';
-  const categoryHref = productType === 'jewelry' ? '/jewelry' : '/shoes';
-  const subcategoryHref =
-    productType === 'jewelry'
-      ? jewelryCategoryHref(product.category as string)
-      : slippersCategoryHref(product.category as string);
+  const collection = collectionFor(productType);
+  const subcategoryHref = categoryHrefFor(productType, product.category as string);
   const reviewSummary = await fetchProductReviewSummary(product.id);
 
   return (
@@ -203,14 +209,17 @@ export default async function ProductPage({ params }: PageProps) {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 pt-4 pb-1">
         <Breadcrumbs
           items={[
-            { label: categoryLabel, href: categoryHref },
-            { label: String(product.category), href: subcategoryHref },
+            { label: collection.label, href: collection.href },
+            // Watches have a single category, so it would repeat "Watches".
+            ...(subcategoryHref !== collection.href
+              ? [{ label: String(product.category), href: subcategoryHref }]
+              : []),
             { label: product.name },
           ]}
         />
       </div>
       <ProductDetail product={product} relatedProducts={related} />
-      <ProductFaq product={product} isJewelry={isJewelry} />
+      <ProductFaq product={product} productType={productType} />
     </>
   );
 }

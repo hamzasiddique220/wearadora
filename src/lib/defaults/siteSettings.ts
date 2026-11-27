@@ -125,10 +125,20 @@ export const DEFAULT_CATEGORY_IMAGES: Record<string, string> = {
   // No dedicated bridal-set photo yet — the necklace shot is the closest
   // visual match (chokers are the centrepiece of most bridal sets).
   Bridal: '/images/necklace-01-blk.jpg',
+  // Empty until uploaded in admin settings; the homepage tile then uses the
+  // first watch product's photo instead.
+  Watches: '',
 };
 
 export const DEFAULT_SLIPPERS_HERO = {
   image: '/images/remove.photos-removed-background-7.png',
+  kind: 'product' as const,
+};
+
+/** No stock watch photo ships with the site: until the admin uploads one in
+ *  Settings, /watches uses its products' own images. */
+export const DEFAULT_WATCHES_HERO = {
+  image: '',
   kind: 'product' as const,
 };
 
@@ -138,6 +148,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   storyImage: DEFAULT_STORY_IMAGE,
   jewelryHero: DEFAULT_JEWELRY_HERO,
   slippersHero: DEFAULT_SLIPPERS_HERO,
+  watchesHero: DEFAULT_WATCHES_HERO,
   jewelryEnabled: false,
 };
 
@@ -171,6 +182,9 @@ export function mergeSettings(
     slippersHero: stored?.slippersHero?.image
       ? { ...DEFAULT_SLIPPERS_HERO, ...stored.slippersHero }
       : DEFAULT_SLIPPERS_HERO,
+    watchesHero: stored?.watchesHero?.image
+      ? { ...DEFAULT_WATCHES_HERO, ...stored.watchesHero }
+      : DEFAULT_WATCHES_HERO,
     jewelryEnabled: stored?.jewelryEnabled === true,
     sale: stored?.sale,
     updatedAt: stored?.updatedAt,

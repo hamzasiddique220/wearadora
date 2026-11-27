@@ -6,8 +6,8 @@ import Link from 'next/link';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useVisibleProductsData, useSiteSettingsData } from '@/lib/stores/data';
 import { getProductType } from '@/lib/constants';
-import { jewelryCategoryHref } from '@/lib/categories';
-import { canonicalHref, slippersCategoryHref } from '@/lib/footwearCategories';
+import { canonicalHref } from '@/lib/footwearCategories';
+import { categoryHrefFor } from '@/lib/collections';
 import { productHandle } from '@/lib/utils';
 import {
   JEWELRY_BG,
@@ -51,11 +51,9 @@ function buildSlideFromProduct(p: Product, img: string): Slide {
   const productType =
     p.productType || getProductType(p.category as string);
   const isJewel = productType === 'jewelry';
-  const isShoeIndex = !isJewel;
+  const isShoeIndex = productType === 'slippers';
   const href = `/product/${productHandle(p)}`;
-  const categoryHref = isJewel
-    ? jewelryCategoryHref(p.category as string)
-    : slippersCategoryHref(p.category as string);
+  const categoryHref = categoryHrefFor(productType, p.category as string);
 
   const words = p.name.split(' ');
   const italic = words.length > 1 ? words[words.length - 1] : '';
@@ -72,7 +70,11 @@ function buildSlideFromProduct(p: Product, img: string): Slide {
     title,
     italic: italic || p.category,
     tail: '',
-    description: p.description || `Explore our ${p.category.toString().toLowerCase()} collection — handcrafted for moments that matter.`,
+    description:
+      p.description ||
+      (productType === 'watches'
+        ? 'Explore our premium ladies watches, chosen to finish every look.'
+        : `Explore our ${p.category.toString().toLowerCase()} collection — handcrafted for moments that matter.`),
     primary: { label: 'Shop Now', href },
     secondary: { label: 'View Category', href: categoryHref },
     kind: isJewel ? 'jewel' : 'shoe',

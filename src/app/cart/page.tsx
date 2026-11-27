@@ -51,6 +51,9 @@ export default function CartPage() {
               Shop Jewellery
             </Link>
           )}
+          <Link href="/watches" className="btn-outline inline-block">
+            Shop Watches
+          </Link>
         </div>
       </div>
     );

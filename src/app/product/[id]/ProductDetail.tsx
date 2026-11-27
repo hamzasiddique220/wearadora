@@ -15,9 +15,10 @@ import {
 import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
 import { useUIStore } from '@/lib/stores/ui';
-import { formatPrice } from '@/lib/utils';
+import { formatPrice, formatSold } from '@/lib/utils';
 import { getProductType, COLOR_HEX, STORE_CONFIG } from '@/lib/constants';
 import { sizesForColor, stockForVariant, totalVariantStock } from '@/lib/variants';
+import { collectionFor } from '@/lib/collections';
 import ProductGallery from '@/components/product/ProductGallery';
 import ProductCard from '@/components/shop/ProductCard';
 import ProductReviews from '@/components/product/ProductReviews';
@@ -195,8 +196,11 @@ export default function ProductDetail({
     showToast(added ? 'Added to wishlist' : 'Removed from wishlist');
   };
 
-  const collectionHref = isSlippers ? '/shoes' : '/jewelry';
-  const collectionLabel = isSlippers ? 'Shoes' : 'Jewellery';
+  const { href: collectionHref, label: collectionLabel } = collectionFor(productType);
+  const imageAlt =
+    productType === 'watches'
+      ? `${product.name}, premium ladies watch by Wear Adora`
+      : `${product.name} — handcrafted ${product.category} by Wear Adora`;
 
   return (
     <>
@@ -207,7 +211,7 @@ export default function ProductDetail({
           <div className="min-w-0">
             <ProductGallery
               images={galleryImages}
-              alt={`${product.name} — handcrafted ${product.category} by Wear Adora`}
+              alt={imageAlt}
               activeUrl={
                 selectedColor && product.colorImages
                   ? product.colorImages[selectedColor]
@@ -241,6 +245,11 @@ export default function ProductDetail({
                 </button>
               ) : (
                 <span className="text-[11px] md:text-xs text-mocha">Premium Quality • Handcrafted</span>
+              )}
+              {formatSold(product.soldCount) && (
+                <span className="text-[11px] md:text-xs text-mocha">
+                  • {formatSold(product.soldCount)}
+                </span>
               )}
             </div>
 

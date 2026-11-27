@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `Return & Exchange Policy | ${STORE_CONFIG.name}`,
     description:
-      '7-day exchange and refund policy at Wear Adora — handcrafted ladies footwear & jewellery.',
+      '7-day exchange and refund policy at Wear Adora — handcrafted ladies footwear, jewellery and ladies watches.',
     url: `${STORE_CONFIG.siteUrl}/return-policy`,
     type: 'website',
   },

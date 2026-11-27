@@ -1,37 +1,84 @@
 import {
   collection,
-  addDoc,
-  updateDoc,
-  deleteDoc,
   doc,
   query,
   orderBy,
   onSnapshot,
+  runTransaction,
+  Transaction,
   Unsubscribe,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Order, OrderStatus } from '@/types';
+import {
+  CartItem,
+  CustomerInfo,
+  CustomerOrderView,
+  Order,
+  OrderStatus,
+  Product,
+} from '@/types';
+import {
+  applyStockChange,
+  availableStock,
+  InsufficientStockError,
+  shouldRestockOnDelete,
+  stockDirectionForStatus,
+} from '@/lib/orderStock';
 
 const COLLECTION = 'orders';
 
-/**
- * Recursively strip `undefined` values from an object/array before sending
- * to Firestore — addDoc rejects undefined and crashes the checkout. Common
- * source: jewellery products lack `sizes`/`colors`/`selectedSize`/etc., and
- * optional customer fields like `notes`/`mapLink`.
- */
-function stripUndefined<T>(value: T): T {
-  if (Array.isArray(value)) {
-    return value.map((v) => stripUndefined(v)) as unknown as T;
+/** The server refused a request, with a message meant for the customer. */
+export class OrderRequestError extends Error {
+  constructor(
+    message: string,
+    /** Live price per product id (null = gone), when the cart is stale. */
+    readonly prices?: Record<string, number | null>
+  ) {
+    super(message);
   }
-  if (value && typeof value === 'object') {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (v !== undefined) out[k] = stripUndefined(v);
+}
+
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new OrderRequestError(
+      data?.error || 'Something went wrong. Please try again.',
+      data?.prices
+    );
+  }
+  return data as T;
+}
+
+/** Moves every line of an order into (`direction` 1) or out of (-1) stock. */
+async function moveOrderStock(tx: Transaction, items: CartItem[], direction: 1 | -1) {
+  const ids = Array.from(new Set(items.map((item) => item.id)));
+  const refs = ids.map((id) => doc(db, 'products', id));
+  const snapshots = await Promise.all(refs.map((ref) => tx.get(ref)));
+
+  ids.forEach((id, index) => {
+    const snapshot = snapshots[index];
+    // A product deleted since the order was placed has no stock to adjust.
+    if (!snapshot.exists()) return;
+
+    let product = snapshot.data() as Product;
+    for (const item of items.filter((line) => line.id === id)) {
+      if (direction === -1 && availableStock(product, item) < item.quantity) {
+        throw new InsufficientStockError(`Not enough stock left for ${item.name}`);
+      }
+      product = applyStockChange(product, item, direction * item.quantity);
     }
-    return out as unknown as T;
-  }
-  return value;
+    // Legacy products with no stock number are not tracked.
+    if (typeof product.stock !== 'number') return;
+    tx.update(refs[index], {
+      stock: product.stock,
+      ...(product.variantStock && { variantStock: product.variantStock }),
+    });
+  });
 }
 
 export const orderService = {
@@ -49,24 +96,67 @@ export const orderService = {
   },
 
   /**
-   * Create a new order
+   * Place an order through the server, which checks prices and stock and
+   * takes the items out of stock in the same step
    */
-  create: async (data: Omit<Order, 'id'>): Promise<string> => {
-    const docRef = await addDoc(collection(db, COLLECTION), stripUndefined(data));
-    return docRef.id;
-  },
+  place: (customer: CustomerInfo, items: CartItem[], expectedTotal: number) =>
+    postJson<{ orderId: string; total: number }>('/api/orders', {
+      customer,
+      expectedTotal,
+      items: items.map((item) => ({
+        productId: item.id,
+        quantity: item.quantity,
+        selectedSize: item.selectedSize,
+        selectedColor: item.selectedColor,
+      })),
+    }),
 
   /**
-   * Update order status
+   * A customer's own order, found by order ID and phone number
+   */
+  lookup: (orderId: string, phone: string) =>
+    postJson<CustomerOrderView>('/api/orders/lookup', { orderId, phone }),
+
+  /**
+   * Cancel on the customer's request (allowed within 3 hours of ordering)
+   */
+  cancelByCustomer: (orderId: string, phone: string) =>
+    postJson<CustomerOrderView>('/api/orders/cancel', { orderId, phone }),
+
+  /**
+   * Update order status (admin), returning items to stock when an order is
+   * cancelled and taking them back out if it is reopened
    */
   updateStatus: async (id: string, status: OrderStatus): Promise<void> => {
-    await updateDoc(doc(db, COLLECTION, id), { status });
+    const ref = doc(db, COLLECTION, id);
+    await runTransaction(db, async (tx) => {
+      const snapshot = await tx.get(ref);
+      if (!snapshot.exists()) throw new Error('Order not found');
+      const order = snapshot.data() as Order;
+
+      const direction = stockDirectionForStatus(order, status);
+      if (direction !== 0) await moveOrderStock(tx, order.items, direction);
+
+      tx.update(ref, {
+        status,
+        ...(direction !== 0 && { stockRestored: direction === 1 }),
+        // A new status set by the admin replaces the customer's cancellation.
+        ...(order.cancelledBy && { cancelledBy: null, cancelledAt: null }),
+      });
+    });
   },
 
   /**
-   * Delete an order
+   * Delete an order (admin), returning its items to stock if they never shipped
    */
   delete: async (id: string): Promise<void> => {
-    await deleteDoc(doc(db, COLLECTION, id));
+    const ref = doc(db, COLLECTION, id);
+    await runTransaction(db, async (tx) => {
+      const snapshot = await tx.get(ref);
+      if (!snapshot.exists()) return;
+      const order = snapshot.data() as Order;
+      if (shouldRestockOnDelete(order)) await moveOrderStock(tx, order.items, 1);
+      tx.delete(ref);
+    });
   },
 };

@@ -6,6 +6,7 @@ import { Phone, MapPin, Trash2, Bell, BellOff, Sparkles, Calendar, X, FileText }
 import { OrderStatus, ProductType } from '@/types';
 import { useOrders } from '@/hooks/useOrders';
 import { orderService } from '@/lib/services/orders';
+import { InsufficientStockError } from '@/lib/orderStock';
 import { useUIStore } from '@/lib/stores/ui';
 import { formatPrice, cleanPhoneNumber } from '@/lib/utils';
 import { ORDER_STATUSES, getProductType } from '@/lib/constants';
@@ -238,7 +239,10 @@ export default function AdminOrdersPage() {
       await orderService.updateStatus(id, status);
       showToast('Order updated');
     } catch (error) {
-      showToast('Update failed', 'error');
+      showToast(
+        error instanceof InsufficientStockError ? error.message : 'Update failed',
+        'error'
+      );
     }
   };
 
@@ -319,6 +323,7 @@ export default function AdminOrdersPage() {
               ['all', 'All'],
               ['slippers', 'Footwear'],
               ['jewelry', 'Jewelry'],
+              ['watches', 'Watches'],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -430,6 +435,11 @@ export default function AdminOrdersPage() {
                   <div className="flex items-center gap-3 mb-1 flex-wrap">
                     <h3 className="font-serif text-xl">{o.customer?.name}</h3>
                     <StatusBadge status={o.status} />
+                    {o.status === 'cancelled' && o.cancelledBy === 'customer' && (
+                      <span className="text-[9px] tracking-[0.2em] uppercase text-[#c94b4b]">
+                        By customer
+                      </span>
+                    )}
                     {isNew && (
                       <span className="text-[9px] tracking-[0.2em] uppercase bg-bronze text-white px-2 py-0.5 flex items-center gap-1 animate-pulse">
                         <Sparkles size={10} /> New

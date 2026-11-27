@@ -43,8 +43,8 @@ export default function HomeIntro({ jewelryEnabled }: HomeIntroProps) {
       </h1>
       <p className="text-mocha text-[13px] sm:text-sm md:text-base leading-relaxed max-w-2xl mx-auto mt-3 md:mt-4 text-pretty">
         {jewelryEnabled
-          ? `${STORE_CONFIG.name} is an online store for handcrafted heels, sandals and slides, made in our Karachi workshop with 40+ years of shoemaking experience, and handcrafted American diamond jewellery. Pay cash on delivery nationwide, with free delivery on orders from ${freeRs}.`
-          : `${STORE_CONFIG.name} is an online store for handcrafted heels, sandals and slides, made in our Karachi workshop with 40+ years of shoemaking experience and delivered across Pakistan. Pay cash on delivery nationwide, with free delivery on orders from ${freeRs}.`}
+          ? `${STORE_CONFIG.name} is an online store for handcrafted heels, sandals and slides, made in our Karachi workshop with 40+ years of shoemaking experience, handcrafted American diamond jewellery and premium ladies watches. Pay cash on delivery nationwide, with free delivery on orders from ${freeRs}.`
+          : `${STORE_CONFIG.name} is an online store for handcrafted heels, sandals and slides, made in our Karachi workshop with 40+ years of shoemaking experience, and premium ladies watches, delivered across Pakistan. Pay cash on delivery nationwide, with free delivery on orders from ${freeRs}.`}
       </p>
     </section>
   );

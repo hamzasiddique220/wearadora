@@ -67,8 +67,8 @@ export default function Footer({ initialJewelryEnabled = false }: FooterProps) {
           </div>
           <p className="text-[13px] sm:text-sm text-stone leading-relaxed max-w-md">
             {jewelryEnabled
-              ? 'Curated jewellery and artisan footwear for those who appreciate timeless elegance.'
-              : 'Artisan handcrafted footwear for those who appreciate timeless elegance.'}
+              ? 'Curated jewellery, artisan footwear and premium watches for those who appreciate timeless elegance.'
+              : 'Artisan handcrafted footwear and premium watches for those who appreciate timeless elegance.'}
           </p>
         </div>
 
@@ -97,6 +97,11 @@ export default function Footer({ initialJewelryEnabled = false }: FooterProps) {
                 Sandals
               </Link>
             </li>
+            <li>
+              <Link href="/watches" className="hover:text-bronze">
+                Watches
+              </Link>
+            </li>
             {jewelryEnabled &&
               JEWELRY_CATEGORY_DEFS.map((def) => (
                 <li key={def.slug}>
@@ -121,6 +126,11 @@ export default function Footer({ initialJewelryEnabled = false }: FooterProps) {
             <li>
               <Link href="/shipping" className="hover:text-bronze">
                 Shipping &amp; Delivery
+              </Link>
+            </li>
+            <li>
+              <Link href="/cancel-order" className="hover:text-bronze">
+                Cancel Order
               </Link>
             </li>
             <li>

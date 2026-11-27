@@ -20,8 +20,8 @@ export async function GET() {
   const link = (label: string, path: string) => `- [${label}](${base}${path})`;
 
   const summary = jewelryEnabled
-    ? `Pakistani online store selling handcrafted ladies footwear (heels, sandals and slides) made in Karachi with 40+ years of shoemaking experience, and handcrafted American diamond (artificial) jewellery. Cash on delivery, nationwide delivery across Pakistan.`
-    : `Pakistani online store selling handcrafted ladies footwear (heels, sandals and slides) made in Karachi with 40+ years of shoemaking experience. Cash on delivery, nationwide delivery across Pakistan.`;
+    ? `Pakistani online store selling handcrafted ladies footwear (heels, sandals and slides) made in Karachi with 40+ years of shoemaking experience, handcrafted American diamond (artificial) jewellery and premium ladies watches. Cash on delivery, nationwide delivery across Pakistan.`
+    : `Pakistani online store selling handcrafted ladies footwear (heels, sandals and slides) made in Karachi with 40+ years of shoemaking experience, and premium ladies watches. Cash on delivery, nationwide delivery across Pakistan.`;
 
   const lines = [
     `# ${STORE_CONFIG.name}`,
@@ -41,6 +41,7 @@ export async function GET() {
           '- **Handcrafted American diamond (artificial) jewellery**: necklace sets, bridal sets, earrings, rings, bangles/bracelets and anklets, in gold-tone, silver-tone or rose-tone finishes over base metal. Not real gold and not real diamonds.',
         ]
       : []),
+    '- **Premium ladies watches**: ready-made watches for women (not handmade), listed on the Watches page.',
     ...(range ? [`- Price range: ${formatPriceRange(range)} (PKR, live catalog)`] : []),
     '',
     '## Delivery, payment & returns',
@@ -60,6 +61,7 @@ export async function GET() {
           ...JEWELRY_CATEGORY_DEFS.map((d) => link(d.plural, `/jewelry/${d.slug}`)),
         ]
       : []),
+    link('Ladies watches', '/watches'),
     link('Full shop', '/shop'),
     '',
     '## Key pages',

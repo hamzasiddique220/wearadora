@@ -1,6 +1,7 @@
 import 'server-only';
 import { cert, getApps, initializeApp, type App, type ServiceAccount } from 'firebase-admin/app';
 import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 
 /**
  * Server-side Firebase Admin for the hosting server (Hostinger has no Google
@@ -96,6 +97,18 @@ function adminApp(): { app: App; authenticated: boolean; clientEmail?: string } 
     console.error(`[firebase-admin] CONFIG ERROR: ${configError.message}`);
     throw configError;
   }
+}
+
+let db: Firestore | null = null;
+
+/** Privileged Firestore access. It bypasses security rules, so keep it server-side.
+ *  Throws AdminSdkConfigError if the server is misconfigured. */
+export function adminDb(): Firestore {
+  if (db) return db;
+  db = getFirestore(adminApp().app);
+  // REST avoids loading gRPC, which is heavy on the shared Node host.
+  db.settings({ preferRest: true });
+  return db;
 }
 
 /** null if fine, otherwise the configuration error message. */

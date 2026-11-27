@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { X, MapPin, Loader2, Truck, CheckCircle2, Package } from 'lucide-react';
 import { CustomerInfo } from '@/types';
 import { useCartStore } from '@/lib/stores/cart';
 import { useUIStore } from '@/lib/stores/ui';
-import { orderService } from '@/lib/services/orders';
+import { orderService, OrderRequestError } from '@/lib/services/orders';
 import { productService } from '@/lib/services/products';
-import { generateOrderId, formatDate, formatPrice } from '@/lib/utils';
+import { formatPrice } from '@/lib/utils';
 import { STORE_CONFIG, getDeliveryFee, ORDER_LIMITS, sanitizePhone } from '@/lib/constants';
 import { trackPurchase } from '@/lib/analytics';
 import Modal from '@/components/ui/Modal';
@@ -128,8 +129,6 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
     }
 
     setSubmitting(true);
-    const orderId = generateOrderId();
-    const dateDisplay = formatDate(new Date());
 
     try {
       // Cart lines are price snapshots from add-to-cart; the rules reject
@@ -144,9 +143,10 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
       const liveSubtotal = useCartStore.getState().getTotal();
       const liveFee = getDeliveryFee(liveSubtotal);
 
-      await orderService.create({
-        orderId,
-        customer: {
+      // The server re-checks prices and stock, then saves the order and
+      // takes the items out of stock together.
+      const { orderId, total } = await orderService.place(
+        {
           name: info.name.trim(),
           phone: sanitizePhone(info.phone),
           address: info.address.trim(),
@@ -154,26 +154,26 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
           notes: (info.notes || '').trim(),
           mapLink: info.mapLink || '',
         },
-        items: useCartStore.getState().items,
-        subtotal: liveSubtotal,
-        deliveryFee: liveFee,
-        total: liveSubtotal + liveFee,
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-        dateDisplay,
-      });
+        useCartStore.getState().items,
+        liveSubtotal + liveFee
+      );
 
-      trackPurchase({ orderId, items, value: liveSubtotal + liveFee });
+      trackPurchase({ orderId, items, value: total });
       setPlacedOrder({
         orderId,
         phone: info.phone,
-        total: liveSubtotal + liveFee,
+        total,
       });
       clearCart();
       showToast('Order placed successfully!');
     } catch (error) {
       console.error('Order error:', error);
-      showToast('Something went wrong. Please try again.', 'error');
+      if (error instanceof OrderRequestError) {
+        if (error.prices) syncPrices(error.prices);
+        showToast(error.message, 'error');
+      } else {
+        showToast('Something went wrong. Please try again.', 'error');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -223,6 +223,15 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
 
           <p className="text-[11px] text-mocha mb-6">
             Estimated delivery: <strong>{STORE_CONFIG.deliveryDays}</strong> nationwide
+            <br />
+            Order 3 ghante ke andar cancel ho sakta hai.{' '}
+            <Link
+              href={`/cancel-order?id=${encodeURIComponent(placedOrder.orderId)}`}
+              onClick={handleClose}
+              className="text-bronze-ink underline underline-offset-2"
+            >
+              Cancel Order
+            </Link>
           </p>
 
           <button

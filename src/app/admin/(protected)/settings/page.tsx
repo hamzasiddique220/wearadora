@@ -25,6 +25,7 @@ export default function AdminSettingsPage() {
   const [storyImage, setStoryImage] = useState('');
   const [jewelryHero, setJewelryHero] = useState({ image: '', kind: 'photo' as 'photo' | 'product' });
   const [slippersHero, setSlippersHero] = useState({ image: '', kind: 'product' as 'photo' | 'product' });
+  const [watchesHero, setWatchesHero] = useState({ image: '', kind: 'product' as 'photo' | 'product' });
   const [jewelryEnabled, setJewelryEnabled] = useState(false);
   const [saving, setSaving] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -36,6 +37,7 @@ export default function AdminSettingsPage() {
     setStoryImage(settings.storyImage);
     setJewelryHero({ image: settings.jewelryHero.image, kind: settings.jewelryHero.kind || 'photo' });
     setSlippersHero({ image: settings.slippersHero.image, kind: settings.slippersHero.kind || 'product' });
+    setWatchesHero({ image: settings.watchesHero.image, kind: settings.watchesHero.kind || 'product' });
     setJewelryEnabled(settings.jewelryEnabled === true);
     setHydrated(true);
   }, [loading, hydrated, settings]);
@@ -92,6 +94,7 @@ export default function AdminSettingsPage() {
         storyImage,
         jewelryHero,
         slippersHero,
+        watchesHero,
         jewelryEnabled,
       };
       await siteSettingsService.save(payload);
@@ -425,7 +428,7 @@ export default function AdminSettingsPage() {
       <section className="bg-white border border-stone p-5 md:p-6 mb-6">
         <h2 className="font-serif text-2xl mb-1">Page Heroes</h2>
         <p className="text-[11px] text-mocha mb-4">
-          Banner images on /jewelry and /shoes pages.
+          Banner images on /jewelry, /shoes and /watches pages.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -471,6 +474,33 @@ export default function AdminSettingsPage() {
                 value={slippersHero.kind}
                 onChange={(e) =>
                   setSlippersHero((h) => ({
+                    ...h,
+                    kind: e.target.value as 'photo' | 'product',
+                  }))
+                }
+                className="input-field text-sm"
+              >
+                <option value="photo">Photo (full-bleed banner)</option>
+                <option value="product">Product (transparent on cream)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <ImageField
+              label="Watches Page Hero"
+              value={watchesHero.image}
+              onChange={(url) => setWatchesHero((h) => ({ ...h, image: url }))}
+              hint="Optional. Without it, /watches uses the watch products' own photos."
+            />
+            <div className="mt-2">
+              <label className="text-[10px] tracking-[0.3em] uppercase text-mocha mb-1.5 block">
+                Layout
+              </label>
+              <select
+                value={watchesHero.kind}
+                onChange={(e) =>
+                  setWatchesHero((h) => ({
                     ...h,
                     kind: e.target.value as 'photo' | 'product',
                   }))

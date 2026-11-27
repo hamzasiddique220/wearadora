@@ -65,6 +65,7 @@ export default function AdminProductsPage() {
                 ['all', 'All'],
                 ['slippers', 'Footwear'],
                 ['jewelry', 'Jewelry'],
+                ['watches', 'Watches'],
               ] as const
             ).map(([key, label]) => (
               <button

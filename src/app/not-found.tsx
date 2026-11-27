@@ -10,6 +10,7 @@ export default async function NotFound() {
     { href: '/shop', label: 'Shop All' },
     { href: '/shoes', label: 'Shoes' },
     ...(jewelryEnabled ? [{ href: '/jewelry', label: 'Jewellery' }] : []),
+    { href: '/watches', label: 'Watches' },
     { href: '/blog', label: 'Journal' },
     { href: '/faq', label: 'FAQs' },
   ];

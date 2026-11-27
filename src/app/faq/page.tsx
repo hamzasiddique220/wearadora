@@ -6,7 +6,7 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs';
 export const metadata: Metadata = {
   title: { absolute: 'Frequently Asked Questions | Wear Adora' },
   description:
-    'Answers about Wear Adora artificial jewellery (American diamond / zircon), delivery, returns and orders across Pakistan.',
+    'Answers about Wear Adora artificial jewellery (American diamond / zircon), ladies watches, delivery, returns and orders across Pakistan.',
   alternates: { canonical: '/faq' },
   openGraph: {
     title: `FAQs | ${STORE_CONFIG.name}`,
@@ -38,6 +38,14 @@ const faqs: Faq[] = [
   {
     q: 'What is the difference between artificial jewellery and real diamond jewellery?',
     a: 'Real diamonds are natural carbon crystals graded on cut, clarity, colour and carat, and cost lakhs of rupees. Artificial (fashion) jewellery uses brilliant, high-clarity stones chosen for their clarity and sparkle. To the naked eye they look similar, but real diamonds are far more expensive. Artificial jewellery is perfect for weddings and everyday wear where the look matters most.',
+  },
+  {
+    q: 'Do you sell watches?',
+    a: 'Yes. Wear Adora now sells premium ladies watches on our Watches page. They are ready-made watches rather than handmade, and come with the same cash on delivery, delivery times and 7-day return policy as our shoes and jewellery.',
+  },
+  {
+    q: 'How do I care for my watch?',
+    a: 'Wipe the case and strap with a soft dry cloth after wearing, keep perfume and lotion off the strap, and keep the watch away from water unless its product description says it is water resistant. Store it in its box when you are not wearing it.',
   },
   {
     q: 'How do I care for artificial and gold-tone jewellery?',

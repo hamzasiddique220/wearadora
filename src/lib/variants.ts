@@ -9,9 +9,14 @@ export interface ColorListing {
   color?: string;
 }
 
-/** Gives every color of a multi-color product its own listing entry. */
+/** Gives every color of a multi-color product its own listing entry, with
+ *  best sellers first so they lead every grid instead of a separate section.
+ *  The order is otherwise unchanged. */
 export const expandColorListings = (products: Product[]): ColorListing[] =>
-  products.flatMap((product): ColorListing[] =>
+  [
+    ...products.filter((p) => p.isBestSeller),
+    ...products.filter((p) => !p.isBestSeller),
+  ].flatMap((product): ColorListing[] =>
     product.colors && product.colors.length > 1
       ? product.colors.map((color) => ({ product, color }))
       : [{ product }]

@@ -548,7 +548,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
                   checked={form.isBestSeller}
                   onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })}
                 />
-                <span className="text-sm">Mark as Best Seller (home page par show hoga)</span>
+                <span className="text-sm">Mark as Best Seller (har listing mein sab se pehle, sunehri VIP card ke saath)</span>
               </label>
             )}
           </div>

@@ -46,7 +46,6 @@ export default function HomeShell({
   const jewelryEnabled = storeLoading
     ? initialJewelryEnabled
     : storeJewelryEnabled;
-  const bestSellers = products.filter((p) => p.isBestSeller);
   const hasWatches = products.some((p) => productTypeOf(p) === 'watches');
 
   const sizeRange = useMemo(() => getFootwearSizeRange(products), [products]);
@@ -57,20 +56,6 @@ export default function HomeShell({
       <Hero />
       <StatsBar />
       <CategoriesGrid />
-
-      {bestSellers.length > 0 && (
-        <FeaturedProducts
-          products={bestSellers}
-          loading={loading}
-          productType="slippers"
-          eyebrow="✦ Customer Favorites"
-          title="Best Selling Slippers"
-          description="Our most loved footwear, chosen again and again by Wear Adora customers."
-          viewAllHref="/shoes"
-          viewAllLabel="Shop All Slippers"
-          limit={20}
-        />
-      )}
 
       <FeaturedProducts
         products={products}

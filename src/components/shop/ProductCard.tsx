@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, Eye, ShoppingBag, ImageOff } from 'lucide-react';
+import { Heart, Eye, ShoppingBag, ImageOff, Crown } from 'lucide-react';
 import { Product } from '@/types';
 import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
@@ -27,6 +27,9 @@ interface ProductCardProps {
   /** Set on the first visible row of a grid so its image loads eagerly instead of lazily — avoids delaying LCP when this card, not the page hero, is the largest above-the-fold element. */
   priority?: boolean;
 }
+
+const CARD_SIZES =
+  '(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw';
 
 export default function ProductCard({
   product,
@@ -56,6 +59,7 @@ export default function ProductCard({
   const displayName = color ? `${product.name} - ${color}` : product.name;
   const listedStock = color ? stockForColor(product.variantStock, color) : product.stock;
   const outOfStock = listedStock === 0;
+  const isBestSeller = !!product.isBestSeller && !outOfStock;
 
   const colorPreviewImage = cardColor ? product.colorImages?.[cardColor] : undefined;
   const primaryImage =
@@ -69,6 +73,9 @@ export default function ProductCard({
   const hasDiscount =
     typeof product.originalPrice === 'number' &&
     product.originalPrice > product.price;
+  const discountPercent = hasDiscount
+    ? Math.round((1 - product.price / product.originalPrice!) * 100)
+    : 0;
   const hasLowStock = listedStock > 0 && listedStock <= 3;
   const hasColors = isSlippers && !!product.colors && product.colors.length > 0;
   // Sizes are shown only on the product page; the card shows how many sold.
@@ -119,147 +126,143 @@ export default function ProductCard({
     onClick();
   };
 
+  const pill = 'rounded-full px-2.5 py-1 text-[10px] font-medium leading-none tracking-wide';
+
   return (
-    <div
+    <article
       className="group relative animate-in"
       style={{ animationDelay: `${delay}s` }}
     >
-      <Link
-        href={detailHref}
-        className="product-card-frame relative block aspect-square overflow-hidden rounded-md transition-all duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_22px_40px_-18px_rgba(26,22,20,0.22)]"
+      {/* Best sellers get a turning gold border; everything else a quiet hairline. */}
+      <div
+        className={
+          isBestSeller
+            ? 'vip-frame'
+            : 'rounded-xl p-px bg-stone/60 transition-shadow duration-500 group-hover:shadow-[0_22px_40px_-20px_rgba(26,22,20,0.35)]'
+        }
       >
-        {showPlaceholder ? (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-mocha/60 bg-sand/40">
-            <ImageOff size={28} strokeWidth={1.2} />
-            <span className="text-[9px] tracking-[0.25em] uppercase">Image unavalb</span>
-          </div>
-        ) : (
-          <>
-            <Image
-              src={primaryImage}
-              alt={imageAlt}
-              fill
-              sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-              {...(priority ? { priority: true } : { loading: 'lazy' as const })}
-              onError={() => setPrimaryError(true)}
-              className={`z-10 object-contain object-center [mix-blend-mode:darken] transition-transform duration-[700ms] ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.04] ${
-                hoverImage && !hoverError ? 'group-hover:opacity-0 transition-opacity' : ''
-              }`}
-            />
-            {hoverImage && !hoverError && (
-              <Image
-                src={hoverImage}
-                alt=""
-                fill
-                sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-                loading="lazy"
-                onError={() => setHoverError(true)}
-                className="z-10 object-contain object-center [mix-blend-mode:darken] opacity-0 group-hover:opacity-100 transition-opacity duration-[700ms]"
-              />
-            )}
-          </>
-        )}
-
-        <div className="absolute top-3 left-3 z-30 flex flex-col gap-2">
-          {outOfStock && (
-            <span className="bg-charcoal text-cream text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
-              Sold Out
-            </span>
-          )}
-          {product.isBestSeller && !outOfStock && (
-            <span className="bg-charcoal text-cream text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
-              Best Seller
-            </span>
-          )}
-          {product.isNew && !outOfStock && (
-            <span className="bg-bronze text-white text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
-              New
-            </span>
-          )}
-          {hasDiscount && !outOfStock && (
-            <span className="bg-[#c94b4b] text-white text-[9px] tracking-[0.2em] uppercase px-2.5 py-1">
-              -{Math.round((1 - product.price / product.originalPrice!) * 100)}%
-            </span>
-          )}
-        </div>
-
-        <div className="absolute top-3 right-3 z-30 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={handleWishlist}
-            className="w-9 h-9 bg-white/95 backdrop-blur flex items-center justify-center hover:bg-bronze hover:text-white transition-colors shadow-sm"
-            aria-label="Add to wishlist"
-          >
-            <Heart
-              size={15}
-              fill={isWishlisted ? '#8b6f47' : 'none'}
-              color={isWishlisted ? '#8b6f47' : 'currentColor'}
-            />
-          </button>
-          <button
-            type="button"
-            onClick={handleQuickView}
-            className="w-9 h-9 bg-white/95 backdrop-blur flex items-center justify-center hover:bg-charcoal hover:text-cream transition-colors shadow-sm opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 duration-300"
-            aria-label="Quick view"
-          >
-            <Eye size={15} />
-          </button>
-        </div>
-
-        <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-30 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={outOfStock}
-            className="bg-charcoal/95 backdrop-blur text-cream px-4 py-1.5 text-[9px] tracking-[0.2em] uppercase rounded-full disabled:opacity-50 inline-flex items-center justify-center gap-1.5 shadow-md hover:bg-charcoal whitespace-nowrap"
-          >
-            <ShoppingBag size={10} />
-            {hasVariants ? 'Options' : 'Add to Bag'}
-          </button>
-        </div>
-      </Link>
-
-      <div className="pt-3 md:pt-4 pb-2 px-0.5">
-        <div className="flex items-start justify-between gap-2 md:gap-3 mb-1.5">
-          <div className="flex items-baseline gap-2 flex-wrap min-w-0">
-            <Link
-              href={categoryHref}
-              onClick={(e) => e.stopPropagation()}
-              className={`text-[9px] tracking-[0.25em] md:tracking-[0.3em] uppercase truncate hover:text-bronze transition-colors ${
-                isDark ? 'text-stone' : 'text-mocha'
-              }`}
-            >
-              {product.category}
-            </Link>
-            {product.sku && (
-              <code className="text-[9px] font-mono text-mocha/70 hidden sm:inline">
-                {product.sku}
-              </code>
-            )}
-          </div>
-          {hasLowStock && (
-            <div className="text-[9px] tracking-[0.18em] md:tracking-[0.2em] uppercase text-[#c94b4b] shrink-0">
-              Only {listedStock} left
-            </div>
-          )}
-        </div>
         <Link
           href={detailHref}
-          className="block font-serif text-base md:text-lg leading-tight mb-1.5 md:mb-2 hover:text-bronze transition-colors line-clamp-2"
+          className="relative block aspect-[4/5] overflow-hidden rounded-[10px] bg-sand"
         >
-          {displayName}
-        </Link>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-baseline gap-1.5 md:gap-2 flex-wrap">
-            <span className="font-medium text-sm md:text-base">{formatPrice(product.price)}</span>
-            {hasDiscount && (
-              <span className="text-[11px] md:text-xs text-mocha line-through">
-                {formatPrice(product.originalPrice!)}
-              </span>
+          {showPlaceholder ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-mocha/60 bg-sand/60">
+              <ImageOff size={28} strokeWidth={1.2} />
+              <span className="text-[11px]">Image unavailable</span>
+            </div>
+          ) : (
+            <>
+              {/* A soft, blurred copy fills the frame so portrait and landscape
+                  photos both sit edge to edge without cropping the product. */}
+              <Image
+                src={primaryImage}
+                alt=""
+                aria-hidden="true"
+                fill
+                sizes="64px"
+                className="object-cover scale-125 blur-2xl opacity-70"
+              />
+              <Image
+                src={primaryImage}
+                alt={imageAlt}
+                fill
+                sizes={CARD_SIZES}
+                {...(priority ? { priority: true } : { loading: 'lazy' as const })}
+                onError={() => setPrimaryError(true)}
+                className={`z-10 object-contain p-2 drop-shadow-[0_14px_18px_rgba(26,22,20,0.22)] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] ${
+                  hoverImage && !hoverError ? 'group-hover:opacity-0' : ''
+                }`}
+              />
+              {hoverImage && !hoverError && (
+                <Image
+                  src={hoverImage}
+                  alt=""
+                  fill
+                  sizes={CARD_SIZES}
+                  loading="lazy"
+                  onError={() => setHoverError(true)}
+                  className="z-10 object-contain p-2 opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+                />
+              )}
+            </>
+          )}
+
+          {isBestSeller && <span className="vip-shine" aria-hidden="true" />}
+
+          <div className="absolute top-2.5 left-2.5 z-30 flex flex-col items-start gap-1.5">
+            {outOfStock ? (
+              <span className={`${pill} bg-charcoal text-cream`}>Sold out</span>
+            ) : (
+              <>
+                {isBestSeller && (
+                  <span className={`${pill} vip-badge inline-flex items-center gap-1 shadow-sm`}>
+                    <Crown size={11} strokeWidth={2.2} aria-hidden="true" />
+                    Best seller
+                  </span>
+                )}
+                {hasDiscount && (
+                  <span className={`${pill} bg-[#b23a3a] text-white`}>
+                    {discountPercent}% off
+                  </span>
+                )}
+                {product.isNew && (
+                  <span className={`${pill} bg-cream/90 text-charcoal backdrop-blur`}>New</span>
+                )}
+              </>
             )}
           </div>
+
+          <div className="absolute top-2.5 right-2.5 z-30 flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={handleWishlist}
+              className="w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-charcoal hover:text-cream transition-colors"
+              aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+              aria-pressed={isWishlisted}
+            >
+              <Heart
+                size={15}
+                fill={isWishlisted ? '#8b6f47' : 'none'}
+                color={isWishlisted ? '#8b6f47' : 'currentColor'}
+              />
+            </button>
+            <button
+              type="button"
+              onClick={handleQuickView}
+              className="w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-charcoal hover:text-cream transition-all duration-300 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 focus-visible:opacity-100 focus-visible:translate-x-0"
+              aria-label="Quick view"
+            >
+              <Eye size={15} />
+            </button>
+          </div>
+
+          <div className="absolute inset-x-2.5 bottom-2.5 z-30 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-within:translate-y-0 focus-within:opacity-100">
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={outOfStock}
+              className="w-full rounded-full bg-charcoal/95 backdrop-blur py-2.5 text-[11px] font-medium tracking-wide text-cream shadow-md inline-flex items-center justify-center gap-1.5 hover:bg-bronze transition-colors disabled:opacity-50"
+            >
+              <ShoppingBag size={12} />
+              {outOfStock ? 'Sold out' : hasVariants ? 'Choose size' : 'Add to bag'}
+            </button>
+          </div>
+        </Link>
+      </div>
+
+      <div className="pt-3 px-1">
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <Link
+            href={categoryHref}
+            onClick={(e) => e.stopPropagation()}
+            className={`text-[11px] truncate hover:text-bronze transition-colors ${
+              isDark ? 'text-stone' : 'text-mocha'
+            }`}
+          >
+            {product.category}
+          </Link>
           {hasColors && !color && (
-            <div className="flex gap-1.5">
+            <div className="flex gap-1 shrink-0">
               {product.colors!.slice(0, 5).map((c) => {
                 const selected = cardColor === c;
                 return (
@@ -268,8 +271,9 @@ export default function ProductCard({
                     type="button"
                     title={c}
                     aria-label={`Preview ${c}`}
+                    aria-pressed={selected}
                     onClick={(e) => handleColorSelect(e, c)}
-                    className={`w-4 h-4 rounded-full border transition-all ${
+                    className={`w-3.5 h-3.5 rounded-full border transition-transform ${
                       selected
                         ? 'border-charcoal ring-1 ring-offset-1 ring-charcoal scale-110'
                         : 'border-stone hover:scale-110'
@@ -279,23 +283,56 @@ export default function ProductCard({
                 );
               })}
               {product.colors!.length > 5 && (
-                <span className="text-[9px] text-mocha self-center">
+                <span className="text-[10px] text-mocha self-center">
                   +{product.colors!.length - 5}
                 </span>
               )}
             </div>
           )}
         </div>
-        {soldLabel && (
-          <div
-            className={`text-[10px] tracking-[0.15em] uppercase mt-1.5 ${
-              isDark ? 'text-stone' : 'text-mocha'
-            }`}
-          >
-            {soldLabel}
+
+        <Link
+          href={detailHref}
+          className="block font-serif text-[17px] md:text-lg leading-snug line-clamp-2 min-h-[2.75em] hover:text-bronze transition-colors"
+        >
+          {displayName}
+        </Link>
+
+        <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
+          <span className="font-semibold text-[15px] md:text-base">{formatPrice(product.price)}</span>
+          {hasDiscount && (
+            <>
+              <span className={`text-xs line-through ${isDark ? 'text-stone/80' : 'text-mocha/80'}`}>
+                {formatPrice(product.originalPrice!)}
+              </span>
+              <span className={`text-[11px] font-medium ${isDark ? 'text-[#e9d39a]' : 'text-bronze-ink'}`}>
+                Save {formatPrice(product.originalPrice! - product.price)}
+              </span>
+            </>
+          )}
+        </div>
+
+        {(soldLabel || hasLowStock) && (
+          <div className="mt-1.5 flex items-center gap-3 text-[11px]">
+            {soldLabel && (
+              <span
+                className={
+                  isBestSeller
+                    ? `font-medium ${isDark ? 'text-[#e9d39a]' : 'text-bronze-ink'}`
+                    : isDark
+                      ? 'text-stone'
+                      : 'text-mocha'
+                }
+              >
+                {soldLabel}
+              </span>
+            )}
+            {hasLowStock && (
+              <span className="font-medium text-[#b23a3a]">Only {listedStock} left</span>
+            )}
           </div>
         )}
       </div>
-    </div>
+    </article>
   );
 }

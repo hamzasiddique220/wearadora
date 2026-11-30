@@ -46,6 +46,8 @@ interface CategoryPageProps {
    * the store so admin edits still stream in live.
    */
   initialProducts?: Product[];
+  /** 'large' shows one tall feature photo, edge to edge (no product-shot panel). */
+  heroSize?: 'default' | 'large';
 }
 
 function CategoryContent({
@@ -60,6 +62,7 @@ function CategoryContent({
   searchPlaceholder,
   itemNoun,
   initialProducts,
+  heroSize = 'default',
 }: CategoryPageProps) {
   const { products: storeProducts, loading: storeLoading } = useProductsData();
   const hasInitial = Boolean(initialProducts && initialProducts.length > 0);
@@ -145,7 +148,9 @@ function CategoryContent({
     [filteredProducts]
   );
 
-  const isProductShot = heroKind === 'product';
+  // A large feature photo always fills its panel; the cut-out "product"
+  // treatment is only for the regular, shorter hero.
+  const isProductShot = heroKind === 'product' && heroSize !== 'large';
 
   const media = (
     <>
@@ -179,7 +184,7 @@ function CategoryContent({
               // Only the first (LCP) image is prioritised.
               priority={i === 0}
               fetchPriority={i === 0 ? 'high' : 'auto'}
-              sizes="(min-width: 768px) 58vw, 100vw"
+              sizes={heroSize === 'large' ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 58vw, 100vw'}
               className={
                 isProductShot
                   ? 'object-contain py-3 md:py-5 drop-shadow-[0_24px_40px_rgba(26,22,20,0.30)]'
@@ -243,9 +248,10 @@ function CategoryContent({
         eyebrow={eyebrow}
         title={title}
         description={description}
-        kind={heroKind}
+        kind={isProductShot ? 'product' : 'photo'}
         media={media}
         cta={cta}
+        size={heroSize}
       />
 
       <div id="products" className="max-w-[1400px] mx-auto px-3 sm:px-6 md:px-12 pt-4 md:pt-6 pb-10 md:pb-14 scroll-mt-24">

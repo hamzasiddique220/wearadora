@@ -16,6 +16,8 @@ interface CategoryHeroProps {
   kind?: 'photo' | 'product';
   /** One real primary action. Omitted on sub-category pages, where the grid follows directly. */
   cta?: HeroCta;
+  /** 'large' gives a single feature photo a tall, half-width panel (used on /shoes). */
+  size?: 'default' | 'large';
 }
 
 /**
@@ -41,13 +43,21 @@ export default function CategoryHero({
   media,
   kind = 'photo',
   cta,
+  size = 'default',
 }: CategoryHeroProps) {
+  const large = size === 'large';
   return (
     <section className="border-b border-stone/70 bg-cream">
-      <div className="max-w-[1400px] mx-auto md:grid md:grid-cols-12 md:min-h-[clamp(300px,42vh,480px)]">
-        {/* Media — first on mobile (short band), right column on desktop */}
+      <div
+        className={`max-w-[1400px] mx-auto md:grid md:grid-cols-12 ${
+          large ? 'md:min-h-[clamp(440px,68vh,660px)]' : 'md:min-h-[clamp(300px,42vh,480px)]'
+        }`}
+      >
+        {/* Media — first on mobile, right column on desktop */}
         <div
-          className={`relative h-[150px] sm:h-[220px] md:h-auto md:order-2 md:col-span-6 lg:col-span-7 overflow-hidden ${
+          className={`relative md:h-auto md:order-2 md:col-span-6 overflow-hidden ${
+            large ? 'h-[380px] sm:h-[460px]' : 'h-[150px] sm:h-[220px] lg:col-span-7'
+          } ${
             kind === 'product'
               ? 'bg-[radial-gradient(ellipse_at_center,#efe7da_0%,#e8ddc7_55%,#ddd0b9_100%)]'
               : 'bg-sand'
@@ -57,7 +67,7 @@ export default function CategoryHero({
         </div>
 
         {/* Copy — always on solid cream */}
-        <div className="md:order-1 md:col-span-6 lg:col-span-5 flex flex-col justify-center px-4 sm:px-6 md:pl-8 lg:pl-12 md:pr-8 lg:pr-10 py-5 md:py-7">
+        <div className={`md:order-1 md:col-span-6 ${large ? '' : 'lg:col-span-5'} flex flex-col justify-center px-4 sm:px-6 md:pl-8 lg:pl-12 md:pr-8 lg:pr-10 py-5 md:py-7`}>
           <span className="text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-bronze-ink mb-2 md:mb-3">
             {eyebrow}
           </span>

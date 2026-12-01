@@ -9,18 +9,15 @@ export interface ColorListing {
   color?: string;
 }
 
-/** Gives every color of a multi-color product its own listing entry, with
- *  best sellers first so they lead every grid instead of a separate section.
- *  The order is otherwise unchanged. */
+/** One card per product, best sellers first so they lead every grid; the
+ *  order is otherwise unchanged. Colors are not split into separate cards:
+ *  the card shows color dots that preview each color, and the product page
+ *  is where the shopper picks one. */
 export const expandColorListings = (products: Product[]): ColorListing[] =>
   [
     ...products.filter((p) => p.isBestSeller),
     ...products.filter((p) => !p.isBestSeller),
-  ].flatMap((product): ColorListing[] =>
-    product.colors && product.colors.length > 1
-      ? product.colors.map((color) => ({ product, color }))
-      : [{ product }]
-  );
+  ].map((product) => ({ product }));
 
 /** Accepts persisted numeric stock (Firestore) or in-progress string values
  *  (admin form inputs, which need to hold raw/empty text while typing). */

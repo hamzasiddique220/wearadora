@@ -10,6 +10,8 @@ import {
   Heart,
   ShoppingBag,
   X,
+  ChevronDown,
+  MessageCircle,
 } from 'lucide-react';
 import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
@@ -17,9 +19,20 @@ import { useVisibleProductsData, useSiteSettingsData } from '@/lib/stores/data';
 import { STORE_CONFIG } from '@/lib/constants';
 import { formatPrice, productHandle } from '@/lib/utils';
 import { cn } from '@/lib/utils';
-import { jewelryCategoryHref } from '@/lib/categories';
-import { slippersCategoryHref } from '@/lib/footwearCategories';
+import { JEWELRY_CATEGORY_DEFS, jewelryCategoryHref } from '@/lib/categories';
+import {
+  SHOES_BEST_SELLERS_PATH,
+  SLIPPERS_CATEGORY_DEFS,
+  slippersCategoryHref,
+} from '@/lib/footwearCategories';
 import { WATCHES_BASE } from '@/lib/collections';
+
+interface NavLink {
+  href: string;
+  label: string;
+  /** Category links shown in the desktop dropdown and mobile drawer. */
+  children?: { href: string; label: string }[];
+}
 
 interface HeaderProps {
   /**
@@ -84,9 +97,17 @@ export default function Header({ initialJewelryEnabled = false }: HeaderProps) {
 
   if (pathname?.startsWith('/admin')) return null;
 
-  const navLinks = [
+  const navLinks: NavLink[] = [
     { href: '/', label: 'Home' },
-    { href: '/shoes', label: 'Shoes' },
+    {
+      href: '/shoes',
+      label: 'Shoes',
+      children: [
+        { href: '/shoes', label: 'All shoes' },
+        { href: SHOES_BEST_SELLERS_PATH, label: 'Best sellers' },
+        ...SLIPPERS_CATEGORY_DEFS.map((d) => ({ href: `/shoes/${d.slug}`, label: d.plural })),
+      ],
+    },
     ...(jewelryEnabled
       ? [
           {
@@ -94,6 +115,10 @@ export default function Header({ initialJewelryEnabled = false }: HeaderProps) {
             // phrase "artificial jewellery" lives in the /jewelry H1.
             href: '/jewelry',
             label: 'Jewellery',
+            children: [
+              { href: '/jewelry', label: 'All jewellery' },
+              ...JEWELRY_CATEGORY_DEFS.map((d) => ({ href: `/jewelry/${d.slug}`, label: d.plural })),
+            ],
           },
         ]
       : []),
@@ -101,6 +126,9 @@ export default function Header({ initialJewelryEnabled = false }: HeaderProps) {
     { href: '/blog', label: 'Journal' },
     { href: '/about', label: 'About' },
   ];
+
+  const isActive = (href: string) =>
+    pathname === href || (href !== '/' && !!pathname?.startsWith(href + '/'));
 
   // Real links to the canonical /jewelry/[category] & /shoes/[category]
   // SEO pages — not /shop?category=, which a crawler never sees since these
@@ -171,18 +199,42 @@ export default function Header({ initialJewelryEnabled = false }: HeaderProps) {
           {/* CENTER — primary navigation */}
           <nav className="hidden lg:flex justify-self-center gap-8 text-xs tracking-[0.15em] uppercase">
             {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  'hover:text-bronze transition-colors relative py-1 whitespace-nowrap',
-                  (pathname === link.href ||
-                    (link.href !== '/' && pathname?.startsWith(link.href + '/'))) &&
-                    'text-bronze after:absolute after:bottom-0 after:left-0 after:right-0 after:h-px after:bg-bronze'
+              // Collections open a small dropdown of their categories on
+              // hover or keyboard focus.
+              <div key={link.href} className="relative group">
+                <Link
+                  href={link.href}
+                  className={cn(
+                    'hover:text-bronze transition-colors relative py-1 whitespace-nowrap inline-flex items-center gap-1',
+                    isActive(link.href) &&
+                      'text-bronze after:absolute after:bottom-0 after:left-0 after:right-0 after:h-px after:bg-bronze'
+                  )}
+                >
+                  {link.label}
+                  {link.children && (
+                    <ChevronDown size={12} aria-hidden="true" className="transition-transform group-hover:rotate-180" />
+                  )}
+                </Link>
+                {link.children && (
+                  <div className="absolute left-1/2 top-full -translate-x-1/2 pt-4 invisible opacity-0 translate-y-1 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 z-50">
+                    <ul className="min-w-[200px] rounded-xl bg-white p-2 shadow-[0_24px_48px_-20px_rgba(26,22,20,0.35)] ring-1 ring-stone/70 normal-case tracking-normal">
+                      {link.children.map((child) => (
+                        <li key={child.href}>
+                          <Link
+                            href={child.href}
+                            className={cn(
+                              'block rounded-lg px-3 py-2 text-[13px] text-charcoal hover:bg-sand/60 transition-colors',
+                              pathname === child.href && 'bg-sand/60 font-medium'
+                            )}
+                          >
+                            {child.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
-              >
-                {link.label}
-              </Link>
+              </div>
             ))}
           </nav>
 
@@ -238,32 +290,90 @@ export default function Header({ initialJewelryEnabled = false }: HeaderProps) {
           </div>
         </div>
 
-        {mobileMenu && (
-          <div className="lg:hidden bg-cream border-t border-stone py-4 px-6 space-y-3">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileMenu(false)}
-                className={cn(
-                  'block text-xs tracking-[0.2em] uppercase py-2 border-b border-stone',
-                  (pathname === link.href ||
-                    (link.href !== '/' && pathname?.startsWith(link.href + '/'))) && 'text-bronze'
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
-            <Link
-              href="/wishlist"
-              onClick={() => setMobileMenu(false)}
-              className="block text-xs tracking-[0.2em] uppercase py-2"
-            >
-              Wishlist {wishlistCount > 0 && `(${wishlistCount})`}
-            </Link>
-          </div>
-        )}
       </header>
+
+      {/* Mobile drawer — outside <header>, whose backdrop-filter would
+          otherwise trap these fixed elements inside the header box. */}
+      {mobileMenu && (
+        <div className="lg:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menu">
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setMobileMenu(false)}
+            className="absolute inset-0 bg-charcoal/45 backdrop-blur-[2px] animate-in"
+          />
+          <nav className="drawer-in absolute inset-y-0 left-0 w-[86%] max-w-[340px] bg-cream shadow-2xl flex flex-col">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-stone">
+              <span className="font-serif text-xl">Menu</span>
+              <button
+                type="button"
+                onClick={() => setMobileMenu(false)}
+                aria-label="Close menu"
+                className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-sand"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <ul className="flex-1 overflow-y-auto px-5 py-3">
+              {navLinks.map((link) => (
+                <li key={link.href} className="border-b border-stone/70 py-3">
+                  <Link
+                    href={link.href}
+                    onClick={() => setMobileMenu(false)}
+                    className={cn(
+                      'block font-serif text-lg',
+                      isActive(link.href) ? 'text-bronze' : 'text-charcoal'
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                  {link.children && (
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {link.children.slice(1).map((child) => (
+                        <li key={child.href}>
+                          <Link
+                            href={child.href}
+                            onClick={() => setMobileMenu(false)}
+                            className={cn(
+                              'inline-block rounded-full px-3 py-1.5 text-[12px] ring-1 transition-colors',
+                              pathname === child.href
+                                ? 'bg-charcoal text-cream ring-charcoal'
+                                : 'bg-white text-charcoal ring-stone'
+                            )}
+                          >
+                            {child.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            <div className="border-t border-stone px-5 py-4 space-y-3 text-sm">
+              <Link
+                href="/wishlist"
+                onClick={() => setMobileMenu(false)}
+                className="flex items-center gap-2 text-charcoal"
+              >
+                <Heart size={16} aria-hidden="true" />
+                Wishlist {wishlistCount > 0 && `(${wishlistCount})`}
+              </Link>
+              <a
+                href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-charcoal"
+              >
+                <MessageCircle size={16} aria-hidden="true" />
+                Order on WhatsApp
+              </a>
+            </div>
+          </nav>
+        </div>
+      )}
 
       {searchOpen && (
         <div className="fixed inset-0 z-50 bg-charcoal/40 backdrop-blur-sm flex items-start justify-center p-4 md:p-8 animate-in">
@@ -323,13 +433,13 @@ export default function Header({ initialJewelryEnabled = false }: HeaderProps) {
                       }}
                       className="w-full flex items-center gap-4 p-4 hover:bg-sand/50 border-b border-stone/50 text-left transition"
                     >
-                      <div className="relative w-14 h-14 bg-cream overflow-hidden shrink-0">
+                      <div className="relative w-14 h-14 bg-sand overflow-hidden rounded-lg shrink-0">
                         <Image
                           src={p.image}
                           alt={p.name}
                           fill
                           sizes="56px"
-                          className="object-contain p-1 mix-blend-darken"
+                          className="object-cover object-center"
                         />
                       </div>
                       <div className="flex-1 min-w-0">

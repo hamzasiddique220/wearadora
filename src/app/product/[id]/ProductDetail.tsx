@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   Heart,
@@ -11,6 +12,7 @@ import {
   RotateCcw,
   Award,
   Copy,
+  Crown,
 } from 'lucide-react';
 import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
@@ -221,15 +223,26 @@ export default function ProductDetail({
           </div>
 
           <div className="min-w-0 md:sticky md:top-28 md:self-start md:max-h-[calc(100vh-8rem)] md:overflow-y-auto md:pr-1">
-            <div className="text-[10px] tracking-[0.35em] md:tracking-[0.4em] uppercase text-bronze mb-2 md:mb-3">
-              ✦ {product.category}
+            <div className="flex items-center gap-3 flex-wrap mb-2 md:mb-3">
+              <span className="text-[10px] tracking-[0.35em] md:tracking-[0.4em] uppercase text-bronze-ink">
+                {product.category}
+              </span>
+              {product.isBestSeller && (
+                <span className="vip-badge inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-medium tracking-wide">
+                  <Crown size={11} strokeWidth={2.2} aria-hidden="true" />
+                  Best seller
+                </span>
+              )}
             </div>
             <h1 className="font-serif text-[26px] sm:text-3xl md:text-5xl font-light leading-[1.1] mb-3 md:mb-4 break-words">
               {product.name}
             </h1>
 
             <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-5 flex-wrap">
-              <StarRating value={Math.round(reviewSummary.average)} size={13} />
+              {/* Empty stars on a product with no reviews read as "rated 0". */}
+              {reviewSummary.count > 0 && (
+                <StarRating value={Math.round(reviewSummary.average)} size={13} />
+              )}
               {reviewSummary.count > 0 ? (
                 <button
                   type="button"
@@ -262,70 +275,76 @@ export default function ProductDetail({
                   <span className="text-base md:text-lg text-mocha line-through">
                     {formatPrice(product.originalPrice)}
                   </span>
-                  <span className="bg-[#c94b4b] text-white text-[10px] tracking-[0.18em] uppercase px-2 py-1">
-                    Save {discount}%
+                  <span className="rounded-full bg-[#b23a3a] text-white text-[11px] font-medium px-2.5 py-1">
+                    {discount}% off
                   </span>
                 </>
               )}
             </div>
+            {product.originalPrice && product.originalPrice > product.price && (
+              <p className="-mt-3 md:-mt-4 mb-5 md:mb-6 text-[13px] font-medium text-[#2d6a4f]">
+                You save {formatPrice(product.originalPrice - product.price)}
+              </p>
+            )}
 
             {hasColors && (
               <div className="mb-5 md:mb-6">
-                <div className="flex items-center justify-between mb-2.5 md:mb-3">
-                  <label className="text-[10px] tracking-[0.25em] md:tracking-[0.3em] uppercase text-mocha">
-                    Select Color
-                  </label>
+                <div className="flex items-baseline gap-2 mb-2.5 md:mb-3">
+                  <span className="text-[10px] tracking-[0.25em] md:tracking-[0.3em] uppercase text-mocha">
+                    Color
+                  </span>
                   {selectedColor && (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-charcoal font-medium">
-                      <span
-                        className="w-3 h-3 rounded-full border border-stone"
-                        style={{
-                          backgroundColor: COLOR_HEX[selectedColor] || '#ccc',
-                        }}
-                      />
-                      {selectedColor}
-                    </span>
+                    <span className="text-sm text-charcoal font-medium">{selectedColor}</span>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-2">
+                {/* Each swatch is that color's own photo when one is set, so
+                    shoppers pick by look rather than by name. */}
+                <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Color">
                   {product.colors!.map((color) => {
                     const selected = selectedColor === color;
+                    const swatchImage = product.colorImages?.[color];
                     return (
                       <button
                         key={color}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        aria-label={color}
+                        title={color}
                         onClick={() => {
                           setSelectedColor(color);
                           setSelectedSize(undefined);
                         }}
-                        className={`flex items-center gap-2 px-2.5 md:px-3 py-2 border text-xs transition-all ${
+                        className={`relative w-14 h-14 md:w-16 md:h-16 overflow-hidden rounded-lg bg-sand transition-all ${
                           selected
-                            ? 'bg-charcoal text-cream border-charcoal'
-                            : 'bg-white border-stone hover:border-charcoal'
+                            ? 'ring-2 ring-charcoal ring-offset-2 ring-offset-cream'
+                            : 'ring-1 ring-stone hover:ring-charcoal/60'
                         }`}
                       >
-                        <span
-                          className="w-4 h-4 rounded-full border border-stone"
-                          style={{ backgroundColor: COLOR_HEX[color] || '#ccc' }}
-                        />
-                        {color}
+                        {swatchImage ? (
+                          <>
+                            <Image
+                              src={swatchImage}
+                              alt=""
+                              fill
+                              sizes="64px"
+                              className="object-cover object-center"
+                            />
+                            <span
+                              className="absolute bottom-1 right-1 w-3 h-3 rounded-full ring-2 ring-white"
+                              style={{ backgroundColor: COLOR_HEX[color] || '#ccc' }}
+                            />
+                          </>
+                        ) : (
+                          <span
+                            className="absolute inset-2 rounded-md border border-black/5"
+                            style={{ backgroundColor: COLOR_HEX[color] || '#ccc' }}
+                          />
+                        )}
                       </button>
                     );
                   })}
                 </div>
-                {selectedColor && (
-                  <div className="mt-3 inline-flex items-center gap-2 bg-sand/60 border border-stone px-3 py-1.5 text-xs">
-                    <span className="text-mocha">Selected:</span>
-                    <span
-                      className="w-4 h-4 rounded-full border border-stone"
-                      style={{
-                        backgroundColor: COLOR_HEX[selectedColor] || '#ccc',
-                      }}
-                    />
-                    <span className="font-medium text-charcoal">
-                      {selectedColor}
-                    </span>
-                  </div>
-                )}
               </div>
             )}
 

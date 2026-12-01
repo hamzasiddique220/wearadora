@@ -271,7 +271,7 @@ export default function ProductCard({
                 {product.category}
               </Link>
               {hasColors && !color && (
-                <div className="flex gap-1 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {product.colors!.slice(0, 5).map((c) => {
                     const selected = cardColor === c;
                     return (
@@ -282,7 +282,14 @@ export default function ProductCard({
                         aria-label={`Preview ${c}`}
                         aria-pressed={selected}
                         onClick={(e) => handleColorSelect(e, c)}
-                        className={`w-3.5 h-3.5 rounded-full border transition-transform ${
+                        // Desktop: hovering a dot previews that color's photo.
+                        onMouseEnter={() => {
+                          if (cardColor === c) return;
+                          setCardColor(c);
+                          setPrimaryError(false);
+                          setPrimaryWide(false);
+                        }}
+                        className={`w-4 h-4 rounded-full border transition-transform ${
                           selected
                             ? 'border-charcoal ring-1 ring-offset-1 ring-charcoal scale-110'
                             : 'border-stone hover:scale-110'

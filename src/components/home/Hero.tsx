@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -9,16 +9,10 @@ import { getProductType } from '@/lib/constants';
 import { canonicalHref } from '@/lib/footwearCategories';
 import { categoryHrefFor } from '@/lib/collections';
 import { productHandle } from '@/lib/utils';
-import {
-  JEWELRY_BG,
-  SHOE_BG_LIGHT,
-  SHOE_BG_WARM,
-} from '@/lib/defaults/siteSettings';
 import { Product, HeroSlideOverride } from '@/types';
 
 interface Slide {
   image: string;
-  bg: string;
   eyebrow: string;
   title: string;
   italic: string;
@@ -29,12 +23,13 @@ interface Slide {
   kind: 'shoe' | 'jewel';
 }
 
+/** Enough to feel alive without turning the hero into a catalogue. */
+const MAX_SLIDES = 6;
+const AUTOPLAY_MS = 6000;
+
 function overrideToSlide(o: HeroSlideOverride): Slide {
   return {
     image: o.image,
-    bg:
-      o.bg ||
-      (o.kind === 'jewel' ? JEWELRY_BG : SHOE_BG_LIGHT),
     eyebrow: o.eyebrow,
     title: o.title,
     italic: o.italic,
@@ -48,50 +43,50 @@ function overrideToSlide(o: HeroSlideOverride): Slide {
 }
 
 function buildSlideFromProduct(p: Product, img: string): Slide {
-  const productType =
-    p.productType || getProductType(p.category as string);
-  const isJewel = productType === 'jewelry';
-  const isShoeIndex = productType === 'slippers';
-  const href = `/product/${productHandle(p)}`;
-  const categoryHref = categoryHrefFor(productType, p.category as string);
-
+  const productType = p.productType || getProductType(p.category as string);
   const words = p.name.split(' ');
   const italic = words.length > 1 ? words[words.length - 1] : '';
   const title = words.length > 1 ? words.slice(0, -1).join(' ') : p.name;
 
   return {
     image: img,
-    bg: isJewel
-      ? JEWELRY_BG
-      : isShoeIndex && p.category === 'Heels'
-        ? SHOE_BG_WARM
-        : SHOE_BG_LIGHT,
-    eyebrow: `✦ ${p.category}`,
+    eyebrow: String(p.category),
     title,
-    italic: italic || p.category,
+    italic: italic || String(p.category),
     tail: '',
     description:
       p.description ||
       (productType === 'watches'
         ? 'Explore our premium ladies watches, chosen to finish every look.'
         : `Explore our ${p.category.toString().toLowerCase()} collection — handcrafted for moments that matter.`),
-    primary: { label: 'Shop Now', href },
-    secondary: { label: 'View Category', href: categoryHref },
-    kind: isJewel ? 'jewel' : 'shoe',
+    primary: { label: 'Shop Now', href: `/product/${productHandle(p)}` },
+    secondary: {
+      label: 'View Category',
+      href: categoryHrefFor(productType, p.category as string),
+    },
+    kind: productType === 'jewelry' ? 'jewel' : 'shoe',
   };
 }
 
+/** The bundled cut-out PNGs (transparent background) are shown whole; every
+ *  uploaded photo, including white-background PNGs, fills the frame. */
+const isCutout = (src: string) => src.startsWith('/images/') && /\.png(\?|$)/i.test(src);
+
+/** Product descriptions are written in markdown; the hero shows plain text. */
+const plainText = (text: string) =>
+  text.replace(/[*_#`~>]+/g, '').replace(/\s+/g, ' ').trim();
+
+/**
+ * Home hero: copy on the left, one tall framed photo on the right, cross-
+ * fading between up to six slides. Deliberately calm — no 3D tilt or drag —
+ * so it reads as premium and costs almost nothing on a phone.
+ */
 export default function Hero() {
   const { products } = useVisibleProductsData();
   const { settings } = useSiteSettingsData();
   const jewelryEnabled = settings.jewelryEnabled === true;
   const [current, setCurrent] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const imgWrapRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLDivElement>(null);
-  const tiltRef = useRef({ rx: 0, ry: 0, tx: 0, ty: 0 });
-  const rafRef = useRef<number | null>(null);
-  const dragStart = useRef({ x: 0, y: 0, rx: 0, ry: 0 });
+  const [paused, setPaused] = useState(false);
 
   const fallbackSlides = useMemo<Slide[]>(
     () =>
@@ -104,260 +99,142 @@ export default function Hero() {
   const slides = useMemo<Slide[]>(() => {
     const productSlides: Slide[] = [];
     for (const p of products) {
-      const slideImgs = (p.slideImages || []).filter(Boolean);
-      for (const img of slideImgs) {
+      for (const img of (p.slideImages || []).filter(Boolean)) {
         productSlides.push(buildSlideFromProduct(p, img));
       }
     }
-    if (productSlides.length === 0) return fallbackSlides;
-    if (productSlides.length < 2) {
-      return [...productSlides, ...fallbackSlides];
-    }
-    return productSlides;
+    const list =
+      productSlides.length === 0
+        ? fallbackSlides
+        : productSlides.length < 2
+          ? [...productSlides, ...fallbackSlides]
+          : productSlides;
+    return list.slice(0, MAX_SLIDES);
   }, [products, fallbackSlides]);
 
-  const next = useCallback(() => {
-    setCurrent((c) => (c + 1) % slides.length);
-  }, [slides.length]);
-
-  const prev = useCallback(() => {
-    setCurrent((c) => (c - 1 + slides.length) % slides.length);
-  }, [slides.length]);
+  const count = slides.length;
+  const next = useCallback(() => setCurrent((c) => (c + 1) % count), [count]);
+  const prev = useCallback(() => setCurrent((c) => (c - 1 + count) % count), [count]);
 
   useEffect(() => {
-    if (current >= slides.length) setCurrent(0);
-  }, [slides.length, current]);
+    if (current >= count) setCurrent(0);
+  }, [count, current]);
 
   useEffect(() => {
-    if (isDragging) return;
-    if (slides.length <= 1) return;
-    const timer = setInterval(next, 5200);
+    if (paused || count <= 1) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setInterval(next, AUTOPLAY_MS);
     return () => clearInterval(timer);
-  }, [next, isDragging, slides.length]);
+  }, [next, paused, count]);
 
-  const applyTransform = () => {
-    const el = imgRef.current;
-    if (!el) return;
-    const { rx, ry, tx, ty } = tiltRef.current;
-    el.style.transform = `perspective(1300px) rotateY(${ry}deg) rotateX(${rx}deg) translate3d(${tx}px, ${ty}px, 40px) scale(1.08)`;
-  };
-
-  const handleHeroMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (isDragging) return;
-    const wrap = imgWrapRef.current;
-    if (!wrap) return;
-    const rect = wrap.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    tiltRef.current.ry = px * 22;
-    tiltRef.current.rx = -py * 16;
-    tiltRef.current.tx = px * 14;
-    tiltRef.current.ty = py * 10;
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(applyTransform);
-  };
-
-  const handleHeroLeave = () => {
-    const el = imgRef.current;
-    if (!el) return;
-    tiltRef.current = { rx: 0, ry: 0, tx: 0, ty: 0 };
-    el.style.transform = '';
-  };
-
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    setIsDragging(true);
-    dragStart.current = {
-      x: e.clientX,
-      y: e.clientY,
-      rx: tiltRef.current.rx,
-      ry: tiltRef.current.ry,
-    };
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  };
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    const dx = e.clientX - dragStart.current.x;
-    const dy = e.clientY - dragStart.current.y;
-    tiltRef.current.ry = Math.max(-45, Math.min(45, dragStart.current.ry + dx * 0.35));
-    tiltRef.current.rx = Math.max(-25, Math.min(25, dragStart.current.rx - dy * 0.25));
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(applyTransform);
-  };
-  const onPointerUp = () => {
-    setIsDragging(false);
-  };
-
+  if (count === 0) return null;
   const slide = slides[current] ?? slides[0];
-  const isDarkSlide = slide.kind === 'jewel' && slide.bg.includes('#1a1614');
 
   return (
-    <section className="relative min-h-[78vh] sm:min-h-[85vh] md:min-h-screen overflow-hidden grain">
-      {slides.map((s, i) => {
-        const isActive = i === current;
-        const isNext = slides.length > 1 && i === (current + 1) % slides.length;
-        if (!isActive && !isNext) return null;
-        return (
-          <div
-            key={i}
-            className={`absolute inset-0 transition-opacity duration-[1000ms] ease-in-out ${
-              isActive ? 'opacity-100 z-10' : 'opacity-0 z-0'
-            }`}
-            style={{ background: s.bg }}
-          />
-        );
-      })}
-
-      <div className="relative z-20 max-w-[1500px] mx-auto px-4 sm:px-6 md:px-10 pt-4 pb-12 md:py-0 min-h-[78vh] sm:min-h-[85vh] md:min-h-screen grid md:grid-cols-[1fr_1.35fr] gap-3 md:gap-6 items-center">
-        <div
-          key={`text-${current}`}
-          className={`animate-in order-2 md:order-1 ${
-            isDarkSlide ? 'text-cream' : ''
-          }`}
-        >
-          <div className="flex items-center gap-3 mb-3 md:mb-6">
-            <div className="h-px w-8 md:w-12 bg-bronze" />
-            <span className="text-[9px] sm:text-[10px] tracking-[0.35em] md:tracking-[0.4em] uppercase text-bronze font-medium">
-              {slide.eyebrow}
-            </span>
-          </div>
-
-          {/* H2, not H1 — the page H1 is the brand heading in HomeIntro;
-              this is the featured product/slide title. */}
-          <h2 className="font-serif text-[32px] sm:text-5xl md:text-6xl lg:text-7xl leading-[1.05] font-light mb-3 md:mb-6">
-            {slide.title}{' '}
-            <span className="font-italic-serif text-bronze">{slide.italic}</span>
-            {slide.tail && (
-              <>
-                <br />
-                {slide.tail}
-              </>
-            )}
-          </h2>
-
-          <p
-            className={`text-[13px] sm:text-base md:text-lg leading-relaxed mb-5 md:mb-10 max-w-lg line-clamp-3 md:line-clamp-4 ${
-              isDarkSlide ? 'text-stone/90' : 'text-mocha'
-            }`}
-          >
-            {slide.description}
-          </p>
-
-          <div className="flex gap-2.5 md:gap-4 flex-wrap">
-            <Link
-              href={slide.primary.href}
-              className={`hero-cta group inline-flex items-center gap-3 ${
-                isDarkSlide ? 'hero-cta--on-dark' : ''
-              }`}
-            >
-              {slide.primary.label}
-              <ArrowRight
-                size={14}
-                className="group-hover:translate-x-1 transition-transform"
-              />
-            </Link>
-            <Link
-              href={slide.secondary.href}
-              className={`hero-cta hero-cta--outline ${
-                isDarkSlide ? 'hero-cta--outline-on-dark' : ''
-              }`}
-            >
-              {slide.secondary.label}
-            </Link>
+    <section
+      aria-roledescription="carousel"
+      aria-label="Featured products"
+      className="relative bg-cream border-b border-stone/60"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-10 pt-4 pb-8 md:py-12 grid md:grid-cols-12 gap-6 md:gap-12 items-center">
+        {/* Photo — first on mobile, right on desktop */}
+        <div className="order-1 md:order-2 md:col-span-7">
+          <div className="relative aspect-square sm:aspect-[4/3] md:aspect-auto md:h-[min(74vh,660px)] overflow-hidden rounded-2xl bg-sand ring-1 ring-inset ring-charcoal/5 shadow-[0_30px_60px_-35px_rgba(26,22,20,0.55)]">
+            {slides.map((s, i) => {
+              // Only the visible slide and the next one are in the DOM.
+              const isActive = i === current;
+              const isNext = count > 1 && i === (current + 1) % count;
+              if (!isActive && !isNext) return null;
+              const cutout = isCutout(s.image);
+              return (
+                <div
+                  key={`${s.image}-${i}`}
+                  aria-hidden={!isActive}
+                  className={`absolute inset-0 transition-opacity duration-[900ms] ease-in-out ${
+                    isActive ? 'opacity-100' : 'opacity-0'
+                  } ${cutout ? 'bg-[radial-gradient(ellipse_at_center,#f3ece1_0%,#e8ddc7_70%)]' : ''}`}
+                >
+                  <Image
+                    src={s.image}
+                    alt={isActive ? `${s.title} ${s.italic}` : ''}
+                    fill
+                    priority={i === 0}
+                    fetchPriority={i === 0 ? 'high' : 'auto'}
+                    sizes="(min-width: 768px) 58vw, 100vw"
+                    className={
+                      cutout
+                        ? 'object-contain p-6 md:p-10 drop-shadow-[0_24px_36px_rgba(26,22,20,0.28)]'
+                        : 'object-cover object-center'
+                    }
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        <div
-          ref={imgWrapRef}
-          onMouseMove={handleHeroMove}
-          onMouseLeave={handleHeroLeave}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          key={`img-${current}`}
-          className="hero-stage relative order-1 md:order-2 animate-in min-h-[38vh] sm:min-h-[48vh] md:min-h-[92vh] flex items-center justify-center cursor-grab active:cursor-grabbing select-none touch-pan-y"
-          style={{ animationDelay: '0.15s', perspective: '1300px' }}
-        >
-          <div
-            className="absolute inset-0 rounded-full blur-3xl opacity-60 float-3d"
-            style={{
-              background:
-                slide.kind === 'jewel'
-                  ? 'radial-gradient(circle at center, rgba(212,175,55,0.45) 0%, transparent 65%)'
-                  : 'radial-gradient(circle at center, rgba(139,111,71,0.55) 0%, transparent 65%)',
-            }}
-          />
-          <div
-            className="absolute left-1/2 bottom-[8%] -translate-x-1/2 w-[55%] h-10 rounded-full blur-2xl opacity-40"
-            style={{ background: 'rgba(26,22,20,0.55)' }}
-          />
-          <div className="hero-auto-rotate w-full h-full flex items-center justify-center">
-            <div
-              ref={imgRef}
-              className="relative w-full h-full flex items-center justify-center pointer-events-none"
-              style={{
-                transition: isDragging
-                  ? 'none'
-                  : 'transform 0.55s cubic-bezier(0.22,1,0.36,1)',
-                willChange: 'transform',
-                transformStyle: 'preserve-3d',
-              }}
-            >
-              <Image
-                src={slide.image}
-                alt={`${slide.title} ${slide.italic}${slide.tail ? ` ${slide.tail}` : ''}`}
-                width={1200}
-                height={1200}
-                priority
-                fetchPriority="high"
-                sizes="(min-width: 1024px) 60vw, 100vw"
-                draggable={false}
-                className={`hero-img w-auto h-auto max-h-[38vh] sm:max-h-[48vh] md:max-h-[88vh] scale-[1] md:scale-125 float-3d ${
-                  slide.kind === 'jewel'
-                    ? 'object-cover rounded-[28px] shadow-[0_40px_100px_rgba(0,0,0,0.45)] max-w-[90%] md:max-w-[85%]'
-                    : 'object-contain drop-shadow-[0_30px_60px_rgba(26,22,20,0.35)]'
-                }`}
-              />
+        {/* Copy */}
+        <div className="order-2 md:order-1 md:col-span-5">
+          <div key={`text-${current}`} className="animate-in">
+            <span className="text-[11px] tracking-[0.3em] uppercase text-bronze-ink font-medium">
+              {slide.eyebrow.replace(/^✦\s*/, '')}
+            </span>
+            {/* H2, not H1 — the page H1 is the brand heading in HomeIntro. */}
+            <h2 className="font-serif text-[30px] sm:text-[40px] lg:text-[54px] leading-[1.06] font-light text-charcoal mt-3 mb-4 line-clamp-3 text-balance">
+              {slide.title} <span className="font-italic-serif text-bronze">{slide.italic}</span>
+              {slide.tail ? ` ${slide.tail}` : ''}
+            </h2>
+            <p className="text-mocha text-[14px] md:text-base leading-relaxed max-w-md line-clamp-3 mb-6 md:mb-8">
+              {plainText(slide.description)}
+            </p>
+            <div className="flex gap-3 flex-wrap">
+              <Link href={slide.primary.href} className="hero-cta group inline-flex items-center gap-3">
+                {slide.primary.label}
+                <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+              </Link>
+              <Link href={slide.secondary.href} className="hero-cta hero-cta--outline">
+                {slide.secondary.label}
+              </Link>
             </div>
           </div>
+
+          {count > 1 && (
+            <div className="mt-8 md:mt-12 flex items-center gap-4">
+              <button
+                onClick={prev}
+                aria-label="Previous slide"
+                className="w-10 h-10 rounded-full border border-stone flex items-center justify-center text-charcoal hover:bg-charcoal hover:text-cream hover:border-charcoal transition-colors"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <div className="flex items-center gap-1.5" role="group" aria-label="Choose slide">
+                {slides.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setCurrent(i)}
+                    aria-label={`Show slide ${i + 1} of ${count}`}
+                    aria-current={i === current}
+                    className={`h-[3px] rounded-full transition-all duration-500 ${
+                      i === current ? 'w-8 bg-charcoal' : 'w-4 bg-charcoal/25 hover:bg-charcoal/50'
+                    }`}
+                  />
+                ))}
+              </div>
+              <button
+                onClick={next}
+                aria-label="Next slide"
+                className="w-10 h-10 rounded-full border border-stone flex items-center justify-center text-charcoal hover:bg-charcoal hover:text-cream hover:border-charcoal transition-colors"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
-
-      {slides.length > 1 && (
-        <>
-          <button
-            onClick={prev}
-            aria-label="Previous slide"
-            className="hidden md:flex absolute left-6 top-1/2 -translate-y-1/2 z-30 w-12 h-12 bg-white/80 hover:bg-white backdrop-blur items-center justify-center shadow transition"
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            onClick={next}
-            aria-label="Next slide"
-            className="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 z-30 w-12 h-12 bg-white/80 hover:bg-white backdrop-blur items-center justify-center shadow transition"
-          >
-            <ChevronRight size={20} />
-          </button>
-
-          <div className="absolute bottom-5 md:bottom-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 md:gap-3">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrent(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                className={`h-[3px] w-8 md:w-10 origin-center transition-[transform,opacity] duration-300 ${
-                  isDarkSlide ? 'bg-cream' : 'bg-charcoal'
-                } ${
-                  i === current
-                    ? 'scale-x-100 opacity-100'
-                    : 'scale-x-[0.6] opacity-30 hover:opacity-60'
-                }`}
-              />
-            ))}
-          </div>
-        </>
-      )}
     </section>
   );
 }

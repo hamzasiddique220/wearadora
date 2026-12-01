@@ -32,7 +32,7 @@ export default function Modal({
       onClick={onClose}
     >
       <div
-        className={`bg-cream w-full max-h-[95vh] overflow-auto ${maxWidth}`}
+        className={`bg-cream w-full max-h-[95vh] overflow-auto rounded-2xl shadow-2xl ${maxWidth}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}

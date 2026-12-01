@@ -59,7 +59,13 @@ export default function WhatsAppFloat() {
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3"
+      // Cart and product pages have a checkout bar pinned to the bottom on
+      // phones; sit above it there instead of covering its button.
+      className={`fixed right-5 sm:right-6 z-40 flex flex-col items-end gap-3 ${
+        pathname === '/cart' || pathname?.startsWith('/product/')
+          ? 'bottom-24 md:bottom-6'
+          : 'bottom-5 sm:bottom-6'
+      }`}
     >
       {open && (
         <div className="flex flex-col gap-2 mb-1">

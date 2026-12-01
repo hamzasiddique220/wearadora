@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { X, MapPin, Loader2, Truck, CheckCircle2, Package } from 'lucide-react';
+import { X, MapPin, Loader2, Truck, CheckCircle2, Package, Banknote, MessageCircle } from 'lucide-react';
 import { CustomerInfo } from '@/types';
 import { useCartStore } from '@/lib/stores/cart';
 import { useUIStore } from '@/lib/stores/ui';
@@ -205,7 +206,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             call/WhatsApp kar ke confirm karenge.
           </p>
 
-          <div className="bg-sand/60 border border-stone p-4 mb-6 inline-flex flex-col gap-2 text-sm text-left min-w-[220px]">
+          <div className="bg-white ring-1 ring-stone/70 rounded-xl p-4 mb-6 inline-flex flex-col gap-2 text-sm text-left min-w-[240px]">
             <div className="flex items-center gap-2 text-bronze">
               <Package size={14} />
               <span className="text-[10px] tracking-[0.3em] uppercase">
@@ -234,12 +235,24 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             </Link>
           </p>
 
-          <button
-            onClick={handleClose}
-            className="btn-primary w-full max-w-xs mx-auto"
-          >
-            Continue Shopping
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
+            <a
+              href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+                `Hi! I just placed order ${placedOrder.orderId} on the website.`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-[#25D366] text-white px-5 py-3 text-xs font-medium tracking-[0.12em] uppercase inline-flex items-center justify-center gap-2"
+            >
+              <MessageCircle size={15} aria-hidden="true" /> Confirm on WhatsApp
+            </a>
+            <button
+              onClick={handleClose}
+              className="rounded-full bg-charcoal text-cream px-6 py-3 text-xs font-medium tracking-[0.12em] uppercase"
+            >
+              Continue Shopping
+            </button>
+          </div>
         </div>
       </Modal>
     );
@@ -250,17 +263,39 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
       <div className="p-4 sm:p-6 md:p-8">
         <div className="flex items-start justify-between gap-3 mb-5 md:mb-6">
           <div className="min-w-0">
-            <div className="text-[9px] tracking-[0.35em] md:tracking-[0.4em] uppercase text-bronze">
-              ✦ Final Step
+            <div className="text-[10px] tracking-[0.3em] uppercase text-bronze-ink">
+              Final step
             </div>
-            <h2 className="font-serif text-xl sm:text-2xl md:text-3xl mt-1">Delivery Details</h2>
+            <h2 className="font-serif text-2xl md:text-3xl mt-1">Delivery details</h2>
           </div>
-          <button onClick={handleClose} aria-label="Close" className="shrink-0 p-1 -mr-1">
-            <X size={22} />
+          <button
+            onClick={handleClose}
+            aria-label="Close"
+            className="shrink-0 w-9 h-9 -mr-1 rounded-full flex items-center justify-center hover:bg-sand"
+          >
+            <X size={20} />
           </button>
         </div>
 
-        <div className="bg-sand/60 border border-stone/70 p-3 mb-5 text-[12px] text-mocha flex items-start gap-2">
+        {/* What they're ordering, at a glance. */}
+        <div className="flex items-center gap-3 mb-4">
+          <div className="flex -space-x-3">
+            {items.slice(0, 4).map((item) => (
+              <div
+                key={item.cartLineId}
+                className="relative w-12 h-12 rounded-lg overflow-hidden bg-sand ring-2 ring-cream"
+              >
+                <Image src={item.image} alt="" fill sizes="48px" className="object-cover" />
+              </div>
+            ))}
+          </div>
+          <div className="text-sm text-mocha">
+            {itemCount} {itemCount === 1 ? 'item' : 'items'} ·{' '}
+            <span className="font-medium text-charcoal">{formatPrice(grandTotal)}</span>
+          </div>
+        </div>
+
+        <div className="bg-sand/60 rounded-xl p-3 mb-5 text-[12px] text-mocha flex items-start gap-2">
           <Truck size={14} className="text-bronze mt-0.5 shrink-0" />
           <span>
             {deliveryFee === 0 ? (
@@ -289,7 +324,9 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             onChange={(v) => setInfo({ ...info, name: v })}
             error={errors.name}
             placeholder="Enter your full name"
+            autoComplete="name"
           />
+          <div className="grid sm:grid-cols-2 gap-4">
           <FormField
             label="Phone Number *"
             value={info.phone}
@@ -297,14 +334,8 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             error={errors.phone}
             placeholder="03XX XXXXXXX"
             type="tel"
-          />
-          <FormField
-            label="Complete Address *"
-            value={info.address}
-            onChange={(v) => setInfo({ ...info, address: v })}
-            error={errors.address}
-            placeholder="House#, Street, Area"
-            multiline
+            autoComplete="tel"
+            inputMode="tel"
           />
           <FormField
             label="City *"
@@ -312,6 +343,17 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             onChange={(v) => setInfo({ ...info, city: v })}
             error={errors.city}
             placeholder="Karachi / Lahore / etc."
+            autoComplete="address-level2"
+          />
+          </div>
+          <FormField
+            label="Complete Address *"
+            value={info.address}
+            onChange={(v) => setInfo({ ...info, address: v })}
+            error={errors.address}
+            placeholder="House#, Street, Area"
+            autoComplete="street-address"
+            multiline
           />
 
           <div>
@@ -323,7 +365,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                 type="button"
                 onClick={useCurrentLocation}
                 disabled={locating}
-                className="btn-outline px-4 py-2 text-xs whitespace-nowrap flex items-center gap-2 disabled:opacity-50"
+                className="rounded-full ring-1 ring-stone bg-white px-4 py-2 text-xs whitespace-nowrap flex items-center gap-2 hover:ring-charcoal transition disabled:opacity-50"
               >
                 {locating ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -358,7 +400,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
           />
         </div>
 
-        <div className="bg-sand p-4 my-6 space-y-1.5">
+        <div className="bg-white ring-1 ring-stone/70 rounded-xl p-4 my-6 space-y-2">
           <div className="flex justify-between text-sm">
             <span className="text-mocha">Subtotal ({itemCount} items)</span>
             <span>{formatPrice(subtotal)}</span>
@@ -373,6 +415,13 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
               )}
             </span>
           </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-mocha">Payment</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Banknote size={14} className="text-[#2d6a4f]" aria-hidden="true" />
+              Cash on delivery
+            </span>
+          </div>
           <div className="flex justify-between items-center pt-2 border-t border-stone">
             <span className="text-xs tracking-[0.2em] uppercase">Order Total</span>
             <span className="font-serif text-xl">{formatPrice(grandTotal)}</span>
@@ -382,7 +431,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
         <button
           onClick={handleSubmit}
           disabled={submitting}
-          className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full rounded-full bg-charcoal text-cream py-4 text-xs font-medium tracking-[0.2em] uppercase flex items-center justify-center gap-2 hover:bg-bronze transition-colors disabled:opacity-50"
         >
           <Package size={14} />
           {submitting ? 'Placing Order...' : 'Place Order'}
@@ -415,6 +464,8 @@ interface FormFieldProps {
   error?: string;
   type?: string;
   multiline?: boolean;
+  autoComplete?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
 }
 
 function FormField({
@@ -425,14 +476,23 @@ function FormField({
   error,
   type = 'text',
   multiline,
+  autoComplete,
+  inputMode,
 }: FormFieldProps) {
+  // Ties the label (and any error) to the field for screen readers.
+  const id = useId();
+  const errorId = `${id}-error`;
   return (
     <div>
-      <label className="text-[10px] tracking-[0.3em] uppercase text-mocha mb-2 block">
+      <label htmlFor={id} className="text-[10px] tracking-[0.3em] uppercase text-mocha mb-2 block">
         {label}
       </label>
       {multiline ? (
         <textarea
+          id={id}
+          autoComplete={autoComplete}
+          aria-invalid={!!error}
+          aria-describedby={error ? errorId : undefined}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
@@ -440,14 +500,19 @@ function FormField({
         />
       ) : (
         <input
+          id={id}
           type={type}
+          autoComplete={autoComplete}
+          inputMode={inputMode}
+          aria-invalid={!!error}
+          aria-describedby={error ? errorId : undefined}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           className="input-field"
         />
       )}
-      {error && <div className="text-xs text-[#c94b4b] mt-1">{error}</div>}
+      {error && <div id={errorId} className="text-xs text-[#b23a3a] mt-1">{error}</div>}
     </div>
   );
 }

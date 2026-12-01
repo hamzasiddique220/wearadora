@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ZoomIn, X, Expand } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ZoomIn, X } from 'lucide-react';
 
 interface ProductGalleryProps {
   images: string[];
@@ -104,10 +104,10 @@ export default function ProductGallery({ images, alt, activeUrl }: ProductGaller
                 key={i}
                 onClick={() => setActive(i)}
                 aria-label={`View image ${i + 1}`}
-                className={`relative shrink-0 w-[88px] h-[110px] overflow-hidden border transition-all bg-cream ${
+                className={`relative shrink-0 w-[88px] h-[110px] overflow-hidden rounded-lg transition-all bg-sand ${
                   active === i
-                    ? 'border-bronze shadow-md'
-                    : 'border-stone/60 hover:border-charcoal/60 opacity-70 hover:opacity-100'
+                    ? 'ring-2 ring-charcoal ring-offset-2 ring-offset-cream'
+                    : 'ring-1 ring-stone/70 hover:ring-charcoal/60 opacity-75 hover:opacity-100'
                 }`}
               >
                 <Image
@@ -115,7 +115,7 @@ export default function ProductGallery({ images, alt, activeUrl }: ProductGaller
                   alt={`${alt} ${i + 1}`}
                   fill
                   sizes="88px"
-                  className="object-contain p-1.5 mix-blend-darken"
+                  className="object-cover object-center"
                 />
               </button>
             ))}
@@ -130,7 +130,7 @@ export default function ProductGallery({ images, alt, activeUrl }: ProductGaller
             onPointerLeave={handleStageLeave}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            className="relative w-full aspect-[4/5] max-h-[70svh] md:max-h-none overflow-hidden group bg-cream border border-stone/60 cursor-zoom-in"
+            className="relative w-full aspect-[4/5] max-h-[70svh] md:max-h-none overflow-hidden group rounded-xl bg-sand ring-1 ring-inset ring-charcoal/5 cursor-zoom-in"
             onClick={() => setZoomOpen(true)}
           >
             <Image
@@ -143,7 +143,9 @@ export default function ProductGallery({ images, alt, activeUrl }: ProductGaller
               // ~480px image instead of 640px, matching what actually
               // paints on screen (report: displayed 620, served 768).
               sizes="(min-width: 1024px) 55vw, (min-width: 640px) 90vw, 92vw"
-              className={`object-contain p-4 sm:p-6 md:p-10 mix-blend-darken transition-opacity duration-300 ${
+              // Product photos fill the frame edge to edge; the fullscreen
+              // view still shows each photo whole.
+              className={`object-cover object-center transition-opacity duration-300 ${
                 lens ? 'md:opacity-0 opacity-100' : 'opacity-100'
               }`}
             />
@@ -184,14 +186,10 @@ export default function ProductGallery({ images, alt, activeUrl }: ProductGaller
                 setZoomOpen(true);
               }}
               aria-label="Open fullscreen"
-              className="absolute top-3 right-3 md:top-4 md:right-4 w-10 h-10 bg-white/95 flex items-center justify-center shadow-sm hover:bg-bronze hover:text-white transition z-10"
+              className="absolute top-3 right-3 md:top-4 md:right-4 w-10 h-10 rounded-full bg-white/95 flex items-center justify-center shadow-sm hover:bg-charcoal hover:text-cream transition z-10"
             >
-              <Expand size={15} />
+              <ZoomIn size={16} />
             </button>
-
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.2em] uppercase bg-white/85 backdrop-blur px-3 py-1.5 text-charcoal/70 hidden md:flex items-center gap-2 z-10">
-              <ZoomIn size={12} /> Hover to zoom · Click to enlarge
-            </div>
 
             {safeImages.length > 1 && (
               <>

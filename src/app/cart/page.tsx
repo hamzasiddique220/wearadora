@@ -4,7 +4,7 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ShoppingBag, Plus, Minus, Trash2, Truck, Package } from 'lucide-react';
+import { ShoppingBag, Plus, Minus, Trash2, Truck, Package, Banknote, RotateCcw } from 'lucide-react';
 import { useCartStore } from '@/lib/stores/cart';
 import { formatPrice } from '@/lib/utils';
 import { COLOR_HEX, STORE_CONFIG, getDeliveryFee } from '@/lib/constants';
@@ -61,7 +61,7 @@ export default function CartPage() {
 
   return (
     <>
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-6 md:px-12 py-8 md:py-12">
+      <div className="max-w-[1400px] mx-auto px-3 sm:px-6 md:px-12 pt-8 pb-28 md:py-12">
         <div className="text-center mb-8 md:mb-10">
           <span className="text-[10px] tracking-[0.35em] md:tracking-[0.4em] uppercase text-bronze">
             ✦ Your Selection
@@ -79,15 +79,15 @@ export default function CartPage() {
             {items.map((item) => (
               <div
                 key={item.cartLineId}
-                className="bg-white p-3 sm:p-4 md:p-6 grid grid-cols-[88px_1fr] md:grid-cols-[120px_1fr_auto] gap-3 sm:gap-4 md:gap-6 items-start md:items-center shadow-sm"
+                className="bg-white p-3 sm:p-4 md:p-5 rounded-xl ring-1 ring-stone/70 grid grid-cols-[88px_1fr] md:grid-cols-[112px_1fr_auto] gap-3 sm:gap-4 md:gap-6 items-start md:items-center"
               >
-                <div className="relative aspect-square bg-cream overflow-hidden">
+                <div className="relative aspect-[4/5] bg-sand overflow-hidden rounded-lg">
                   <Image
                     src={item.image}
                     alt={item.name}
                     fill
                     sizes="(min-width: 768px) 120px, 88px"
-                    className="object-contain p-1.5 mix-blend-darken"
+                    className="object-cover object-center"
                   />
                 </div>
                 <div className="min-w-0">
@@ -95,11 +95,6 @@ export default function CartPage() {
                     <div className="text-[9px] tracking-[0.25em] md:tracking-[0.3em] uppercase text-bronze">
                       {item.category}
                     </div>
-                    {item.sku && (
-                      <code className="text-[9px] font-mono text-mocha/80 hidden sm:inline">
-                        {item.sku}
-                      </code>
-                    )}
                   </div>
                   <h3 className="font-serif text-base sm:text-lg mb-1.5 leading-tight line-clamp-2">
                     {item.name}
@@ -108,12 +103,12 @@ export default function CartPage() {
                   {(item.selectedSize || item.selectedColor) && (
                     <div className="flex flex-wrap gap-1.5 md:gap-2 mb-2 text-[11px] text-mocha">
                       {item.selectedSize && (
-                        <span className="px-2 py-0.5 bg-sand">
-                          Size: {item.selectedSize}
+                        <span className="px-2.5 py-0.5 rounded-full bg-sand">
+                          Size {item.selectedSize}
                         </span>
                       )}
                       {item.selectedColor && (
-                        <span className="px-2 py-0.5 bg-sand flex items-center gap-1.5">
+                        <span className="px-2.5 py-0.5 rounded-full bg-sand flex items-center gap-1.5">
                           <span
                             className="w-2.5 h-2.5 rounded-full border border-stone"
                             style={{
@@ -136,11 +131,11 @@ export default function CartPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-2 md:gap-3 flex-wrap">
-                    <div className="inline-flex items-center border border-stone">
+                    <div className="inline-flex items-center rounded-full ring-1 ring-stone bg-white">
                       <button
                         onClick={() => updateQuantity(item.cartLineId, -1)}
-                        className="w-9 h-9 md:w-8 md:h-8 hover:bg-sand"
-                        aria-label="Decrease"
+                        className="w-9 h-9 md:w-8 md:h-8 rounded-full hover:bg-sand"
+                        aria-label={`Decrease quantity of ${item.name}`}
                       >
                         <Minus size={14} className="mx-auto" />
                       </button>
@@ -149,16 +144,16 @@ export default function CartPage() {
                       </span>
                       <button
                         onClick={() => updateQuantity(item.cartLineId, 1)}
-                        className="w-9 h-9 md:w-8 md:h-8 hover:bg-sand"
-                        aria-label="Increase"
+                        className="w-9 h-9 md:w-8 md:h-8 rounded-full hover:bg-sand"
+                        aria-label={`Increase quantity of ${item.name}`}
                       >
                         <Plus size={14} className="mx-auto" />
                       </button>
                     </div>
                     <button
                       onClick={() => removeItem(item.cartLineId)}
-                      className="text-[#c94b4b] hover:bg-[#fee] p-2 ml-auto md:ml-0"
-                      aria-label="Remove"
+                      className="text-[#b23a3a] hover:bg-[#fdecec] rounded-full p-2 ml-auto md:ml-0"
+                      aria-label={`Remove ${item.name}`}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -171,24 +166,38 @@ export default function CartPage() {
             ))}
           </div>
 
-          <div className="bg-charcoal text-cream p-6 sm:p-7 md:p-8 h-fit md:sticky md:top-24">
+          <div className="bg-charcoal text-cream p-6 sm:p-7 md:p-8 h-fit md:sticky md:top-28 rounded-2xl shadow-[0_30px_60px_-30px_rgba(26,22,20,0.6)]">
             <h3 className="font-serif text-xl sm:text-2xl mb-5 md:mb-6 pb-3 md:pb-4 border-b border-stone/20">
               Order Summary
             </h3>
 
             {amountToFreeDelivery > 0 ? (
-              <div className="bg-bronze/15 border border-bronze/40 text-cream p-3 mb-5 text-[11px] tracking-[0.05em] flex items-start gap-2">
-                <Truck size={14} className="text-bronze mt-0.5 shrink-0" />
-                <span>
-                  Spend{' '}
-                  <strong className="text-bronze">
-                    {formatPrice(amountToFreeDelivery)}
-                  </strong>{' '}
-                  more to unlock <strong>FREE delivery</strong>.
-                </span>
+              <div className="mb-5">
+                <div className="flex items-start gap-2 text-[12px] mb-2">
+                  <Truck size={14} className="text-[#d9b866] mt-0.5 shrink-0" />
+                  <span>
+                    Add{' '}
+                    <strong className="text-[#f1dca6]">{formatPrice(amountToFreeDelivery)}</strong>{' '}
+                    more for <strong>free delivery</strong>
+                  </span>
+                </div>
+                {/* Progress toward the free-delivery threshold. */}
+                <div
+                  className="h-1.5 rounded-full bg-white/10 overflow-hidden"
+                  role="progressbar"
+                  aria-label="Progress to free delivery"
+                  aria-valuemin={0}
+                  aria-valuemax={STORE_CONFIG.freeDeliveryMinTotal}
+                  aria-valuenow={Math.min(subtotal, STORE_CONFIG.freeDeliveryMinTotal)}
+                >
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#b8913f] to-[#f1dca6] transition-[width] duration-500"
+                    style={{ width: `${Math.min(100, (subtotal / STORE_CONFIG.freeDeliveryMinTotal) * 100)}%` }}
+                  />
+                </div>
               </div>
             ) : (
-              <div className="bg-[#2d6a4f]/25 border border-[#2d6a4f]/60 text-cream p-3 mb-5 text-[11px] tracking-[0.05em] flex items-start gap-2">
+              <div className="bg-[#2d6a4f]/25 ring-1 ring-[#2d6a4f]/60 rounded-lg text-cream p-3 mb-5 text-[12px] flex items-start gap-2">
                 <Truck size={14} className="text-[#7ac196] mt-0.5 shrink-0" />
                 <span>
                   <strong className="text-[#7ac196]">FREE delivery</strong>{' '}
@@ -218,22 +227,50 @@ export default function CartPage() {
             </div>
             <div className="flex justify-between font-serif text-xl pb-6 border-b border-stone/20 mb-6">
               <span>Total</span>
-              <span className="text-bronze">{formatPrice(total)}</span>
+              <span className="text-[#f1dca6]">{formatPrice(total)}</span>
             </div>
             <button
               onClick={() => {
                 trackInitiateCheckout(items, total);
                 setShowCheckout(true);
               }}
-              className="w-full bg-bronze text-white py-4 text-xs tracking-[0.2em] uppercase hover:bg-charcoal transition-colors flex items-center justify-center gap-2"
+              className="w-full rounded-full bg-cream text-charcoal py-4 text-xs font-medium tracking-[0.2em] uppercase hover:bg-[#f1dca6] transition-colors flex items-center justify-center gap-2"
             >
               <Package size={14} /> Place Order
             </button>
-            <p className="text-xs text-stone/70 text-center mt-4">
-              Secure ordering • We&apos;ll call to confirm
-            </p>
+            <ul className="mt-5 space-y-2.5 text-[12px] text-stone">
+              <li className="flex items-center gap-2.5">
+                <Banknote size={15} className="text-[#d9b866] shrink-0" aria-hidden="true" />
+                Cash on delivery, pay when it arrives
+              </li>
+              <li className="flex items-center gap-2.5">
+                <RotateCcw size={15} className="text-[#d9b866] shrink-0" aria-hidden="true" />
+                7-day exchange &amp; refund
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Truck size={15} className="text-[#d9b866] shrink-0" aria-hidden="true" />
+                Delivered in {STORE_CONFIG.deliveryDays}
+              </li>
+            </ul>
           </div>
         </div>
+      </div>
+
+      {/* Phones: total and checkout stay in reach below a long bag. */}
+      <div className="md:hidden fixed inset-x-0 bottom-0 z-40 bg-cream/95 backdrop-blur border-t border-stone px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] flex items-center gap-3">
+        <div className="min-w-0">
+          <div className="text-[11px] text-mocha">Total</div>
+          <div className="font-semibold text-charcoal">{formatPrice(total)}</div>
+        </div>
+        <button
+          onClick={() => {
+            trackInitiateCheckout(items, total);
+            setShowCheckout(true);
+          }}
+          className="ml-auto rounded-full bg-charcoal text-cream px-6 py-3 text-xs font-medium tracking-[0.15em] uppercase flex items-center gap-2"
+        >
+          <Package size={14} /> Place Order
+        </button>
       </div>
 
       <CheckoutModal isOpen={showCheckout} onClose={() => setShowCheckout(false)} />

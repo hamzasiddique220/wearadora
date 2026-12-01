@@ -52,8 +52,9 @@ export default function HomeShell({
 
   return (
     <>
-      <HomeIntro jewelryEnabled={jewelryEnabled} />
+      {/* Lead with the visual hero; the brand intro (page H1) follows it. */}
       <Hero />
+      <HomeIntro jewelryEnabled={jewelryEnabled} />
       <StatsBar />
       <CategoriesGrid products={products} />
 

@@ -47,8 +47,9 @@ export default function ProductCard({
   const showToast = useUIStore((state) => state.showToast);
   const [primaryError, setPrimaryError] = useState(false);
   const [hoverError, setHoverError] = useState(false);
-  // Most product photos are 3:4 like the frame and fill it exactly. Wider
-  // (landscape) photos would lose their sides, so they are shown whole.
+  // Most product photos are 3:4 and fill the 4:5 frame with only a sliver
+  // trimmed. Wider (landscape) photos would lose their sides, so they are
+  // shown whole instead.
   const [primaryWide, setPrimaryWide] = useState(false);
   const [hoverWide, setHoverWide] = useState(false);
   const isWide = (e: React.SyntheticEvent<HTMLImageElement>) =>
@@ -154,7 +155,7 @@ export default function ProductCard({
         <div className="flex h-full flex-col overflow-hidden rounded-[11px] bg-white">
           <Link
             href={detailHref}
-            className="relative block aspect-[3/4] overflow-hidden bg-[#f3eee6]"
+            className="relative block aspect-[4/5] overflow-hidden bg-[#f3eee6]"
           >
             {showPlaceholder ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-mocha/60">
@@ -253,13 +254,13 @@ export default function ProductCard({
           </Link>
 
           <div
-            className={`flex flex-1 flex-col border-t px-3 pt-3 pb-3.5 md:px-4 md:pt-3.5 md:pb-4 ${
+            className={`flex flex-1 flex-col border-t px-3 pt-2.5 pb-3 md:px-3.5 ${
               isBestSeller
                 ? 'border-[#e9d39a] bg-gradient-to-b from-[#fdf7ea] to-white'
                 : 'border-stone/60'
             }`}
           >
-            <div className="flex items-center justify-between gap-2 mb-1">
+            <div className="flex items-center justify-between gap-2 mb-0.5">
               <Link
                 href={categoryHref}
                 onClick={(e) => e.stopPropagation()}
@@ -300,32 +301,39 @@ export default function ProductCard({
             {/* line-clamp sets its own display, so no `block` here. */}
             <Link
               href={detailHref}
-              className="font-serif text-[17px] md:text-lg leading-snug text-charcoal line-clamp-2 min-h-[2.75em] hover:text-bronze transition-colors"
+              className="font-serif text-[15px] md:text-base leading-snug text-charcoal line-clamp-2 min-h-[2.6em] hover:text-bronze transition-colors"
             >
               {displayName}
             </Link>
 
-            <div className="mt-auto pt-2.5 flex items-baseline gap-x-2 gap-y-0.5 flex-wrap">
-              <span className="font-semibold text-[15px] md:text-base text-charcoal">
-                {formatPrice(product.price)}
-              </span>
-              {hasDiscount && (
-                <>
-                  <span className="text-xs line-through text-mocha/80">
+            {/* Price on the left, sold count on the right — one line. */}
+            <div className="mt-auto pt-2 flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                <span className="font-semibold text-[15px] text-charcoal whitespace-nowrap">
+                  {formatPrice(product.price)}
+                </span>
+                {hasDiscount && (
+                  <span className="text-[11px] line-through text-mocha/80 whitespace-nowrap truncate">
                     {formatPrice(product.originalPrice!)}
                   </span>
-                  <span className="text-[11px] font-medium text-[#2d6a4f]">
-                    Save {formatPrice(product.originalPrice! - product.price)}
-                  </span>
-                </>
+                )}
+              </div>
+              {soldLabel && (
+                <span
+                  className={`text-[11px] whitespace-nowrap shrink-0 ${
+                    isBestSeller ? 'font-medium text-bronze-ink' : 'text-mocha'
+                  }`}
+                >
+                  {soldLabel}
+                </span>
               )}
             </div>
 
-            {(soldLabel || hasLowStock) && (
-              <div className="mt-2 pt-2 border-t border-dashed border-stone/70 flex items-center justify-between gap-2 text-[11px]">
-                {soldLabel ? (
-                  <span className={isBestSeller ? 'font-medium text-bronze-ink' : 'text-mocha'}>
-                    {soldLabel}
+            {(hasDiscount || hasLowStock) && (
+              <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px]">
+                {hasDiscount ? (
+                  <span className="font-medium text-[#2d6a4f]">
+                    Save {formatPrice(product.originalPrice! - product.price)}
                   </span>
                 ) : (
                   <span />

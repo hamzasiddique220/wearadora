@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect, useDeferredValue } from 'react';
+import { Fragment, useState, useMemo, useEffect, useDeferredValue } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -14,6 +14,7 @@ import {
   SLIPPERS_CATEGORIES,
 } from '@/lib/constants';
 import { categoryHrefFor, collectionFor } from '@/lib/collections';
+import { SHOES_BEST_SELLERS_PATH } from '@/lib/footwearCategories';
 import { expandColorListings, type ColorListing } from '@/lib/variants';
 import ProductCard from '@/components/shop/ProductCard';
 import EmptyState from '@/components/ui/EmptyState';
@@ -272,13 +273,20 @@ function CategoryContent({
               // filtering client-side.
               const categoryHref = categoryHrefFor(productType, cat);
               return (
-                <Link
-                  key={cat}
-                  href={cat === 'all' ? basePath : categoryHref}
-                  className={className}
-                >
-                  {cat === 'all' ? 'All Items' : cat}
-                </Link>
+                <Fragment key={cat}>
+                  <Link href={cat === 'all' ? basePath : categoryHref} className={className}>
+                    {cat === 'all' ? 'All Items' : cat}
+                  </Link>
+                  {/* Shoes also get a Best Sellers page, right after All Items. */}
+                  {cat === 'all' && productType === 'slippers' && (
+                    <Link
+                      href={SHOES_BEST_SELLERS_PATH}
+                      className="whitespace-nowrap px-4 py-2 text-[10px] tracking-[0.18em] md:tracking-[0.2em] uppercase border transition-all bg-transparent text-charcoal border-stone hover:border-charcoal"
+                    >
+                      Best Sellers
+                    </Link>
+                  )}
+                </Fragment>
               );
             })}
           </div>

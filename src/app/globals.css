@@ -347,6 +347,17 @@ select:focus-visible {
   }
 }
 
+/* Phones: the hero's endless 3D turntable and float re-raster a large
+   drop-shadowed image every frame, which Lighthouse measured as seconds of
+   main-thread work on a mid-range phone. Barely visible at this size, so
+   keep the hero still there. Desktop keeps the motion. */
+@media (max-width: 767px), (hover: none) {
+  .hero-auto-rotate,
+  .float-3d {
+    animation: none;
+  }
+}
+
 /* Disable heavy 3D tilt on touch devices for perf */
 @media (hover: none) {
   .tilt-card:hover {
@@ -480,33 +491,34 @@ select:focus-visible {
    The one loud element in the catalogue: a slowly turning gold border, a
    small periodic lift, and a light sweep across the photo. Regular cards
    stay quiet so this reads as special. */
-@property --vip-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
+/* The gold ring is a large conic gradient rotated behind the card. Only
+   `transform` animates, so the GPU composites it without repainting —
+   cheap even with several best sellers on a phone screen. */
 .vip-frame {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: 2px;
   border-radius: 12px;
-  background: conic-gradient(
-    from var(--vip-angle),
-    #8b6f47,
-    #e9d39a,
-    #b8913f,
-    #fff3cf,
-    #8b6f47
-  );
-  box-shadow: 0 18px 38px -22px rgba(139, 111, 71, 0.7);
-  animation:
-    vipSpin 7s linear infinite,
-    vipBump 5s ease-in-out infinite;
+  background: #b8913f;
+  box-shadow:
+    0 0 0 1px rgba(233, 211, 154, 0.35),
+    0 20px 40px -20px rgba(139, 111, 71, 0.8);
+  animation: vipBump 5s ease-in-out infinite;
 }
 
-@keyframes vipSpin {
+.vip-frame::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  z-index: -1;
+  background: conic-gradient(#8b6f47, #e9d39a, #b8913f, #fff3cf, #8b6f47);
+  animation: vipRotate 6s linear infinite;
+}
+
+@keyframes vipRotate {
   to {
-    --vip-angle: 360deg;
+    transform: rotate(1turn);
   }
 }
 

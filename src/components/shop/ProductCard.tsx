@@ -256,7 +256,7 @@ export default function ProductCard({
           <div
             className={`flex flex-1 flex-col border-t px-3 pt-2.5 pb-3 md:px-3.5 ${
               isBestSeller
-                ? 'border-[#e9d39a] bg-gradient-to-b from-[#fdf7ea] to-white'
+                ? 'border-[#b8913f] bg-gradient-to-b from-[#2a221c] to-[#1a1614]'
                 : 'border-stone/60'
             }`}
           >
@@ -264,7 +264,9 @@ export default function ProductCard({
               <Link
                 href={categoryHref}
                 onClick={(e) => e.stopPropagation()}
-                className="text-[11px] text-mocha truncate hover:text-bronze transition-colors"
+                className={`text-[11px] truncate transition-colors ${
+                  isBestSeller ? 'text-[#d9b866] hover:text-[#f1dca6]' : 'text-mocha hover:text-bronze'
+                }`}
               >
                 {product.category}
               </Link>
@@ -301,7 +303,9 @@ export default function ProductCard({
             {/* line-clamp sets its own display, so no `block` here. */}
             <Link
               href={detailHref}
-              className="font-serif text-[15px] md:text-base leading-snug text-charcoal line-clamp-2 min-h-[2.6em] hover:text-bronze transition-colors"
+              className={`font-serif text-[15px] md:text-base leading-snug line-clamp-2 min-h-[2.6em] transition-colors ${
+                isBestSeller ? 'text-cream hover:text-[#f1dca6]' : 'text-charcoal hover:text-bronze'
+              }`}
             >
               {displayName}
             </Link>
@@ -309,11 +313,19 @@ export default function ProductCard({
             {/* Price on the left, sold count on the right — one line. */}
             <div className="mt-auto pt-2 flex items-baseline justify-between gap-2">
               <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="font-semibold text-[15px] text-charcoal whitespace-nowrap">
+                <span
+                  className={`font-semibold text-[15px] whitespace-nowrap ${
+                    isBestSeller ? 'text-[#f1dca6]' : 'text-charcoal'
+                  }`}
+                >
                   {formatPrice(product.price)}
                 </span>
                 {hasDiscount && (
-                  <span className="text-[11px] line-through text-mocha/80 whitespace-nowrap truncate">
+                  <span
+                    className={`text-[11px] line-through whitespace-nowrap truncate ${
+                      isBestSeller ? 'text-stone/70' : 'text-mocha/80'
+                    }`}
+                  >
                     {formatPrice(product.originalPrice!)}
                   </span>
                 )}
@@ -321,7 +333,7 @@ export default function ProductCard({
               {soldLabel && (
                 <span
                   className={`text-[11px] whitespace-nowrap shrink-0 ${
-                    isBestSeller ? 'font-medium text-bronze-ink' : 'text-mocha'
+                    isBestSeller ? 'font-medium text-[#e9d39a]' : 'text-mocha'
                   }`}
                 >
                   {soldLabel}
@@ -332,14 +344,16 @@ export default function ProductCard({
             {(hasDiscount || hasLowStock) && (
               <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px]">
                 {hasDiscount ? (
-                  <span className="font-medium text-[#2d6a4f]">
+                  <span className={`font-medium ${isBestSeller ? 'text-[#9fd6b5]' : 'text-[#2d6a4f]'}`}>
                     Save {formatPrice(product.originalPrice! - product.price)}
                   </span>
                 ) : (
                   <span />
                 )}
                 {hasLowStock && (
-                  <span className="font-medium text-[#b23a3a]">Only {listedStock} left</span>
+                  <span className={`font-medium ${isBestSeller ? 'text-[#ffaaaa]' : 'text-[#b23a3a]'}`}>
+                    Only {listedStock} left
+                  </span>
                 )}
               </div>
             )}

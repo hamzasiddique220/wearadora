@@ -55,7 +55,7 @@ export default function HomeShell({
       <HomeIntro jewelryEnabled={jewelryEnabled} />
       <Hero />
       <StatsBar />
-      <CategoriesGrid />
+      <CategoriesGrid products={products} />
 
       <FeaturedProducts
         products={products}

@@ -9,6 +9,7 @@ import {
 import { getProductType, normalizeCategory, STORE_CONFIG } from '@/lib/constants';
 import {
   getCategoryDef,
+  JEWELRY_CATEGORY_DEFS,
   JEWELRY_CATEGORY_SLUGS,
   relatedCategoryDefs,
 } from '@/lib/categories';
@@ -114,6 +115,15 @@ export default async function JewelryCategoryPage({ params, searchParams }: Page
         currentPage={currentPage}
         totalPages={totalPages}
         basePath={`/jewelry/${def.slug}`}
+        filters={[
+          { label: 'All Items', href: '/jewelry' },
+          ...JEWELRY_CATEGORY_DEFS.map((d) => ({
+            label: d.category,
+            href: `/jewelry/${d.slug}`,
+            active: d.slug === def.slug,
+          })),
+        ]}
+        searchPlaceholder={`Search ${def.plural.toLowerCase()}…`}
         emptyMessage={`No ${def.plural.toLowerCase()} in stock right now — check back soon or browse the full jewellery collection.`}
       />
       <CategoryDescription def={def} />

@@ -125,6 +125,9 @@ export const DEFAULT_CATEGORY_IMAGES: Record<string, string> = {
   // No dedicated bridal-set photo yet — the necklace shot is the closest
   // visual match (chokers are the centrepiece of most bridal sets).
   Bridal: '/images/necklace-01-blk.jpg',
+  // Empty until uploaded in admin settings; the tile then uses the first
+  // best-selling shoe's photo.
+  'Best Sellers': '',
   // Empty until uploaded in admin settings; the homepage tile then uses the
   // first watch product's photo instead.
   Watches: '',

@@ -8,6 +8,7 @@ import { getProductType, normalizeCategory, STORE_CONFIG } from '@/lib/constants
 import {
   getSlippersCategoryDef,
   SLIPPERS_CATEGORY_SLUGS,
+  shoeFilterLinks,
   relatedSlippersCategoryDefs,
 } from '@/lib/footwearCategories';
 import {
@@ -108,6 +109,8 @@ export default async function SlippersCategoryPage({ params, searchParams }: Pag
         currentPage={currentPage}
         totalPages={totalPages}
         basePath={`/shoes/${def.slug}`}
+        filters={shoeFilterLinks(`/shoes/${def.slug}`)}
+        searchPlaceholder={`Search ${def.plural.toLowerCase()}…`}
         emptyMessage={`No ${def.plural.toLowerCase()} in stock right now — check back soon or browse the full footwear collection.`}
       />
       <CategoryDescription def={def} />

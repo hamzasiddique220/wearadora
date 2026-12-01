@@ -196,6 +196,19 @@ export function getSlippersCategoryDef(slug: string): CategoryDef | undefined {
  */
 export const SHOES_BASE = '/shoes';
 
+/** Listing of the shoes the admin has marked as best sellers. */
+export const SHOES_BEST_SELLERS_PATH = `${SHOES_BASE}/best-sellers`;
+
+/** Category chips shown above every shoes listing, so shoppers can switch
+ *  without going back. `activeHref` marks the page being viewed. */
+export function shoeFilterLinks(activeHref?: string) {
+  return [
+    { label: 'All Items', href: SHOES_BASE },
+    { label: 'Best Sellers', href: SHOES_BEST_SELLERS_PATH },
+    ...SLIPPERS_CATEGORY_DEFS.map((d) => ({ label: d.category, href: `${SHOES_BASE}/${d.slug}` })),
+  ].map((link) => ({ ...link, active: link.href === activeHref }));
+}
+
 /** Resolve a Product.category value (or alias, e.g. "khussa") to its canonical /shoes/[slug] URL. */
 export function slippersCategoryHref(categoryName?: string): string {
   const normalized = normalizeCategory(categoryName);

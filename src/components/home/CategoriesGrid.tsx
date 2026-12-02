@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Star } from 'lucide-react';
 import Reveal from '@/components/ui/Reveal';
 import { useSiteSettingsData, useVisibleProductsData } from '@/lib/stores/data';
 import { productTypeOf, WATCHES_BASE } from '@/lib/collections';
@@ -77,21 +77,13 @@ export default function CategoriesGrid({ products: initialProducts }: Categories
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-9 gap-3 md:gap-4 perspective-1000">
         {tiles.map((cat, i) => {
           const image = settings.categoryImages[cat.name] || fallbackImage[cat.name] || '';
-          const isProductImage =
-            image.startsWith('/images/') || image.includes('cloudinary');
           const displayName = cat.name === 'Sandal' ? 'Sandals' : cat.name;
           const isBest = cat.name === 'Best Sellers';
           return (
             <Reveal key={cat.name} delay={i * 70}>
               <Link
                 href={cat.href}
-                className={`tilt-card group relative block aspect-[3/4] overflow-hidden rounded-sm transition-all duration-500 ${
-                  isBest ? 'ring-2 ring-[#d9b866] ring-offset-2 ring-offset-cream ' : ''
-                }${
-                  isProductImage
-                    ? 'product-surface-light shadow-sm hover:shadow-2xl hover:shadow-bronze/30'
-                    : 'bg-gradient-to-br from-sand/70 via-cream to-sand/40 shadow-sm hover:shadow-2xl hover:shadow-bronze/25'
-                }`}
+                className="tilt-card group relative block aspect-[3/4] overflow-hidden rounded-sm bg-gradient-to-br from-sand/70 via-cream to-sand/40 shadow-sm transition-all duration-500 hover:shadow-2xl hover:shadow-bronze/25"
               >
                 {image && (
                   <Image
@@ -99,29 +91,22 @@ export default function CategoriesGrid({ products: initialProducts }: Categories
                     alt={displayName}
                     fill
                     sizes="(min-width: 1280px) 11vw, (min-width: 768px) 20vw, (min-width: 640px) 33vw, 50vw"
-                    className={
-                      isProductImage
-                        ? 'cat-product-img z-10 object-contain drop-shadow-[0_18px_24px_rgba(26,22,20,0.25)]'
-                        : 'object-cover transition-transform duration-700 group-hover:scale-110'
-                    }
+                    className="object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                 )}
-                <div
-                  className={`absolute inset-0 ${
-                    isProductImage
-                      ? 'bg-gradient-to-t from-charcoal/70 via-transparent to-transparent'
-                      : 'bg-gradient-to-t from-charcoal/80 via-charcoal/20 to-transparent'
-                  }`}
-                />
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/25 via-45% to-transparent to-70%" />
+                {isBest && (
+                  <span
+                    aria-hidden="true"
+                    className="vip-badge absolute top-2.5 right-2.5 z-20 flex h-7 w-7 items-center justify-center rounded-full"
+                  >
+                    <Star size={12} fill="currentColor" />
+                  </span>
+                )}
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none shine-overlay" />
-                <div className="absolute bottom-0 left-0 right-0 p-4 text-white z-20 translate-z-10">
-                  {isBest && (
-                    <div className="vip-badge inline-flex items-center rounded-full px-2 py-0.5 mb-1.5 text-[9px] font-medium tracking-wide">
-                      Customer favourites
-                    </div>
-                  )}
+                <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4 text-white z-20 translate-z-10">
                   <div className="font-serif text-lg">{displayName}</div>
-                  <div className="text-[9px] tracking-[0.3em] uppercase opacity-80">
+                  <div className="whitespace-nowrap text-[9px] tracking-[0.2em] uppercase opacity-90">
                     Shop Now →
                   </div>
                 </div>

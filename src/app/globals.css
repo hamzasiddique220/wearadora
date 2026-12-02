@@ -624,21 +624,8 @@ select:focus-visible {
   animation-play-state: paused;
 }
 
-/* Category card — force product PNGs to fill the frame */
-.cat-product-img {
-  object-fit: contain;
-  padding: 0.35rem;
-  transform: scale(1.22);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.group:hover .cat-product-img {
-  transform: scale(1.35) rotateZ(-2deg);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .soft-spin,
-  .cat-product-img {
+  .soft-spin {
     animation: none !important;
     transform: none !important;
   }

@@ -69,7 +69,8 @@ function buildSlideFromProduct(p: Product, img: string): Slide {
 }
 
 /** The bundled cut-out PNGs (transparent background) are shown whole; every
- *  uploaded photo, including white-background PNGs, fills the frame. */
+ *  uploaded photo is its own frame: never cropped, and as tall or wide as fits,
+ *  since uploads come in every shape. */
 const isCutout = (src: string) => src.startsWith('/images/') && /\.png(\?|$)/i.test(src);
 
 /** Product descriptions are written in markdown; the hero shows plain text. */
@@ -143,7 +144,7 @@ export default function Hero() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-10 pt-4 pb-8 md:py-12 grid md:grid-cols-12 gap-6 md:gap-12 items-center">
         {/* Photo — first on mobile, right on desktop */}
         <div className="order-1 md:order-2 md:col-span-7">
-          <div className="relative aspect-square sm:aspect-[4/3] md:aspect-auto md:h-[min(74vh,660px)] overflow-hidden rounded-2xl bg-sand ring-1 ring-inset ring-charcoal/5 shadow-[0_30px_60px_-35px_rgba(26,22,20,0.55)]">
+          <div className="relative aspect-[4/5] sm:aspect-[4/3] md:aspect-auto md:h-[min(74vh,660px)]">
             {slides.map((s, i) => {
               // Only the visible slide and the next one are in the DOM.
               const isActive = i === current;
@@ -154,21 +155,22 @@ export default function Hero() {
                 <div
                   key={`${s.image}-${i}`}
                   aria-hidden={!isActive}
-                  className={`absolute inset-0 transition-opacity duration-[900ms] ease-in-out ${
+                  className={`absolute inset-0 flex items-center justify-center transition-opacity duration-[900ms] ease-in-out ${
                     isActive ? 'opacity-100' : 'opacity-0'
-                  } ${cutout ? 'bg-[radial-gradient(ellipse_at_center,#f3ece1_0%,#e8ddc7_70%)]' : ''}`}
+                  } ${cutout ? 'overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_center,#f3ece1_0%,#e8ddc7_70%)]' : ''}`}
                 >
                   <Image
                     src={s.image}
                     alt={isActive ? `${s.title} ${s.italic}` : ''}
-                    fill
+                    // Placeholder size only: the CSS keeps the photo's real shape.
+                    {...(cutout ? { fill: true } : { width: 1200, height: 1200 })}
                     priority={i === 0}
                     fetchPriority={i === 0 ? 'high' : 'auto'}
                     sizes="(min-width: 768px) 58vw, 100vw"
                     className={
                       cutout
                         ? 'object-contain p-6 md:p-10 drop-shadow-[0_24px_36px_rgba(26,22,20,0.28)]'
-                        : 'object-cover object-center'
+                        : 'h-auto w-auto max-h-full max-w-full rounded-2xl shadow-[0_30px_60px_-35px_rgba(26,22,20,0.55)]'
                     }
                   />
                 </div>

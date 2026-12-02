@@ -9,7 +9,8 @@ import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
 import { useUIStore } from '@/lib/stores/ui';
 import { formatPrice, formatSold, productHandle } from '@/lib/utils';
-import { getProductType, COLOR_HEX } from '@/lib/constants';
+import { getProductType } from '@/lib/constants';
+import { swatchHex } from '@/lib/colors';
 import { categoryHrefFor } from '@/lib/collections';
 import { stockForColor } from '@/lib/variants';
 import { heartBurst } from '@/lib/heartBurst';
@@ -141,16 +142,12 @@ export default function ProductCard({
       className="group relative h-full animate-in"
       style={{ animationDelay: `${delay}s` }}
     >
-      {/* One bordered box per product. Best sellers swap the hairline for a
-          turning gold border; regular cards lift a little on hover. */}
+      {/* One bordered box per product. Best sellers get a soft gold
+          hairline and badge; every card lifts a little on hover. */}
       <div
-        className={
-          isBestSeller
-            ? 'vip-frame h-full'
-            : `h-full rounded-xl p-px transition-[transform,box-shadow] duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_24px_44px_-24px_rgba(26,22,20,0.45)] ${
-                isDark ? 'bg-white/20' : 'bg-stone'
-              }`
-        }
+        className={`h-full rounded-xl p-px transition-[transform,box-shadow] duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_24px_44px_-24px_rgba(26,22,20,0.45)] ${
+          isBestSeller ? 'bg-[#cfb06a]' : isDark ? 'bg-white/20' : 'bg-stone'
+        }`}
       >
         <div className="flex h-full flex-col overflow-hidden rounded-[11px] bg-white">
           <Link
@@ -190,8 +187,6 @@ export default function ProductCard({
                 )}
               </>
             )}
-
-            {isBestSeller && <span className="vip-shine" aria-hidden="true" />}
 
             <div className="absolute top-2.5 left-2.5 z-30 flex flex-col items-start gap-1.5">
               {outOfStock ? (
@@ -253,20 +248,12 @@ export default function ProductCard({
             </div>
           </Link>
 
-          <div
-            className={`flex flex-1 flex-col border-t px-3 pt-2.5 pb-3 md:px-3.5 ${
-              isBestSeller
-                ? 'border-[#b8913f] bg-gradient-to-b from-[#2a221c] to-[#1a1614]'
-                : 'border-stone/60'
-            }`}
-          >
+          <div className="flex flex-1 flex-col border-t border-stone/60 px-3 pt-2.5 pb-3 md:px-3.5">
             <div className="flex items-center justify-between gap-2 mb-0.5">
               <Link
                 href={categoryHref}
                 onClick={(e) => e.stopPropagation()}
-                className={`text-[11px] truncate transition-colors ${
-                  isBestSeller ? 'text-[#d9b866] hover:text-[#f1dca6]' : 'text-mocha hover:text-bronze'
-                }`}
+                className="text-[11px] truncate transition-colors text-mocha hover:text-bronze"
               >
                 {product.category}
               </Link>
@@ -294,7 +281,7 @@ export default function ProductCard({
                             ? 'border-charcoal ring-1 ring-offset-1 ring-charcoal scale-110'
                             : 'border-stone hover:scale-110'
                         }`}
-                        style={{ backgroundColor: COLOR_HEX[c] || '#ccc' }}
+                        style={{ backgroundColor: swatchHex(c, product.colorHex) }}
                       />
                     );
                   })}
@@ -310,9 +297,7 @@ export default function ProductCard({
             {/* line-clamp sets its own display, so no `block` here. */}
             <Link
               href={detailHref}
-              className={`font-serif text-[15px] md:text-base leading-snug line-clamp-2 min-h-[2.6em] transition-colors ${
-                isBestSeller ? 'text-cream hover:text-[#f1dca6]' : 'text-charcoal hover:text-bronze'
-              }`}
+              className="font-serif text-[15px] md:text-base leading-snug line-clamp-2 min-h-[2.6em] transition-colors text-charcoal hover:text-bronze"
             >
               {displayName}
             </Link>
@@ -320,29 +305,17 @@ export default function ProductCard({
             {/* Price on the left, sold count on the right — one line. */}
             <div className="mt-auto pt-2 flex items-baseline justify-between gap-2">
               <div className="flex items-baseline gap-1.5 min-w-0">
-                <span
-                  className={`font-semibold text-[15px] whitespace-nowrap ${
-                    isBestSeller ? 'text-[#f1dca6]' : 'text-charcoal'
-                  }`}
-                >
+                <span className="font-semibold text-[15px] whitespace-nowrap text-charcoal">
                   {formatPrice(product.price)}
                 </span>
                 {hasDiscount && (
-                  <span
-                    className={`text-[11px] line-through whitespace-nowrap truncate ${
-                      isBestSeller ? 'text-stone/70' : 'text-mocha/80'
-                    }`}
-                  >
+                  <span className="text-[11px] line-through whitespace-nowrap truncate text-mocha/80">
                     {formatPrice(product.originalPrice!)}
                   </span>
                 )}
               </div>
               {soldLabel && (
-                <span
-                  className={`text-[11px] whitespace-nowrap shrink-0 ${
-                    isBestSeller ? 'font-medium text-[#e9d39a]' : 'text-mocha'
-                  }`}
-                >
+                <span className="text-[11px] whitespace-nowrap shrink-0 text-mocha">
                   {soldLabel}
                 </span>
               )}
@@ -351,14 +324,14 @@ export default function ProductCard({
             {(hasDiscount || hasLowStock) && (
               <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px]">
                 {hasDiscount ? (
-                  <span className={`font-medium ${isBestSeller ? 'text-[#9fd6b5]' : 'text-[#2d6a4f]'}`}>
+                  <span className="font-medium text-[#2d6a4f]">
                     Save {formatPrice(product.originalPrice! - product.price)}
                   </span>
                 ) : (
                   <span />
                 )}
                 {hasLowStock && (
-                  <span className={`font-medium ${isBestSeller ? 'text-[#ffaaaa]' : 'text-[#b23a3a]'}`}>
+                  <span className="font-medium text-[#b23a3a]">
                     Only {listedStock} left
                   </span>
                 )}

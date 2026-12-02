@@ -514,94 +514,11 @@ select:focus-visible {
   transition: box-shadow 0.4s ease, transform 0.4s ease;
 }
 
-/* ---------------------------------------------------------- best seller card
-   The one loud element in the catalogue: a slowly turning gold border, a
-   small periodic lift, and a light sweep across the photo. Regular cards
-   stay quiet so this reads as special. */
-/* The gold ring is a large conic gradient rotated behind the card. Only
-   `transform` animates, so the GPU composites it without repainting —
-   cheap even with several best sellers on a phone screen. */
-.vip-frame {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 2px;
-  border-radius: 12px;
-  background: #b8913f;
-  box-shadow:
-    0 0 0 1px rgba(233, 211, 154, 0.35),
-    0 20px 40px -20px rgba(139, 111, 71, 0.8);
-  animation: vipBump 5s ease-in-out infinite;
-}
-
-.vip-frame::before {
-  content: '';
-  position: absolute;
-  inset: -60%;
-  z-index: -1;
-  background: conic-gradient(#8b6f47, #e9d39a, #b8913f, #fff3cf, #8b6f47);
-  animation: vipRotate 6s linear infinite;
-}
-
-@keyframes vipRotate {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-/* Mostly still, then a quick double hop every few seconds. */
-@keyframes vipBump {
-  0%, 84%, 100% {
-    transform: translateY(0);
-  }
-  88% {
-    transform: translateY(-7px);
-  }
-  92% {
-    transform: translateY(0);
-  }
-  95% {
-    transform: translateY(-3px);
-  }
-}
-
-.vip-shine {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  background: linear-gradient(
-    115deg,
-    transparent 35%,
-    rgba(255, 243, 207, 0.55) 50%,
-    transparent 65%
-  );
-  transform: translateX(-130%);
-  animation: vipShine 5s ease-in-out infinite;
-}
-
-@keyframes vipShine {
-  0%, 55% {
-    transform: translateX(-130%);
-  }
-  80%, 100% {
-    transform: translateX(130%);
-  }
-}
-
+/* Best seller badge: soft champagne, readable on any photo. */
 .vip-badge {
-  background: linear-gradient(135deg, #1a1614, #3d3127);
-  color: #f1dca6;
-  border: 1px solid rgba(233, 211, 154, 0.55);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vip-frame {
-    animation: none;
-  }
-  .vip-shine {
-    display: none;
-  }
+  background: #f6ead0;
+  color: #5c4420;
+  border: 1px solid #d8bf86;
 }
 
 /* Subtle continuous rotation for product images */

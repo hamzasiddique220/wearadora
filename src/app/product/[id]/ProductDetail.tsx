@@ -18,7 +18,8 @@ import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
 import { useUIStore } from '@/lib/stores/ui';
 import { formatPrice, formatSold } from '@/lib/utils';
-import { getProductType, COLOR_HEX, STORE_CONFIG } from '@/lib/constants';
+import { getProductType, STORE_CONFIG } from '@/lib/constants';
+import { swatchHex } from '@/lib/colors';
 import { sizesForColor, stockForVariant, totalVariantStock } from '@/lib/variants';
 import { collectionFor } from '@/lib/collections';
 import ProductGallery from '@/components/product/ProductGallery';
@@ -332,13 +333,13 @@ export default function ProductDetail({
                             />
                             <span
                               className="absolute bottom-1 right-1 w-3 h-3 rounded-full ring-2 ring-white"
-                              style={{ backgroundColor: COLOR_HEX[color] || '#ccc' }}
+                              style={{ backgroundColor: swatchHex(color, product.colorHex) }}
                             />
                           </>
                         ) : (
                           <span
                             className="absolute inset-2 rounded-md border border-black/5"
-                            style={{ backgroundColor: COLOR_HEX[color] || '#ccc' }}
+                            style={{ backgroundColor: swatchHex(color, product.colorHex) }}
                           />
                         )}
                       </button>

@@ -19,7 +19,8 @@ import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
 import { useUIStore } from '@/lib/stores/ui';
 import { formatPrice, formatSold, productHandle } from '@/lib/utils';
-import { getProductType, COLOR_HEX } from '@/lib/constants';
+import { getProductType } from '@/lib/constants';
+import { swatchHex } from '@/lib/colors';
 import { sizesForColor, stockForVariant, totalVariantStock } from '@/lib/variants';
 import Modal from '@/components/ui/Modal';
 import { heartBurst } from '@/lib/heartBurst';
@@ -236,7 +237,7 @@ export default function ProductModal({ product, initialColor, onClose }: Product
                     <span
                       className="w-3 h-3 rounded-full border border-stone"
                       style={{
-                        backgroundColor: COLOR_HEX[selectedColor] || '#ccc',
+                        backgroundColor: swatchHex(selectedColor, product.colorHex),
                       }}
                     />
                     {selectedColor}
@@ -261,7 +262,7 @@ export default function ProductModal({ product, initialColor, onClose }: Product
                     >
                       <span
                         className="w-4 h-4 rounded-full border border-stone"
-                        style={{ backgroundColor: COLOR_HEX[color] || '#ccc' }}
+                        style={{ backgroundColor: swatchHex(color, product.colorHex) }}
                       />
                       {color}
                       {selected && <Check size={12} />}
@@ -275,7 +276,7 @@ export default function ProductModal({ product, initialColor, onClose }: Product
                   <span
                     className="w-4 h-4 rounded-full border border-stone"
                     style={{
-                      backgroundColor: COLOR_HEX[selectedColor] || '#ccc',
+                      backgroundColor: swatchHex(selectedColor, product.colorHex),
                     }}
                   />
                   <span className="font-medium text-charcoal">

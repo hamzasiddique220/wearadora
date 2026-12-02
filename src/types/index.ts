@@ -33,6 +33,8 @@ export interface Product {
   slideImages?: string[];
   /** Map of color name → image URL. Lets each color show its own image. */
   colorImages?: Record<string, string>;
+  /** Map of color name → hex code, for colors added in admin with their own hex. */
+  colorHex?: Record<string, string>;
   description: string;
   /** Legacy flat size list — only used when `colors` is empty. Once a
    *  product has colors, size availability comes from `variantStock`

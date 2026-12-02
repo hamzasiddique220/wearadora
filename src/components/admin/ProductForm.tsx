@@ -10,7 +10,6 @@ import {
   PRODUCT_CATEGORIES,
   SLIPPER_SIZES,
   DEFAULT_SLIPPER_COLORS,
-  COLOR_HEX,
   getProductType,
 } from '@/lib/constants';
 import {
@@ -19,6 +18,7 @@ import {
   stockForVariant,
   totalVariantStock,
 } from '@/lib/variants';
+import { hexForName, nameForHex, normalizeHex, swatchHex } from '@/lib/colors';
 import Modal from '@/components/ui/Modal';
 
 interface ProductFormProps {
@@ -81,7 +81,11 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
     () => toVariantStockStrings(product?.variantStock)
   );
   const [newImageUrl, setNewImageUrl] = useState('');
+  const [colorHex, setColorHex] = useState<Record<string, string>>(
+    () => product?.colorHex || {}
+  );
   const [customColor, setCustomColor] = useState('');
+  const [customHex, setCustomHex] = useState('');
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -95,7 +99,9 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
     setColorImages(product?.colorImages || {});
     setVariantStock(toVariantStockStrings(product?.variantStock));
     setNewImageUrl('');
+    setColorHex(product?.colorHex || {});
     setCustomColor('');
+    setCustomHex('');
   }, [isOpen, product, initialGallery]);
 
   const setImageForColor = (color: string, url: string) => {
@@ -134,6 +140,11 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
       if (isRemoving) {
         setColorImages((map) => {
           if (!map[color]) return map;
+          const next = { ...map };
+          delete next[color];
+          return next;
+        });
+        setColorHex((map) => {
           const next = { ...map };
           delete next[color];
           return next;
@@ -180,11 +191,28 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
 
   const variantTotal = useMemo(() => totalVariantStock(variantStock), [variantStock]);
 
+  // Either field is enough: a hex names itself, a known name finds its hex.
+  const typedHex = normalizeHex(customHex);
+  const customHexResolved = typedHex || (customHex.trim() ? null : hexForName(customColor));
+  const customNameResolved = customColor.trim() || (typedHex ? nameForHex(typedHex) : '');
+
   const addCustomColor = () => {
-    const c = customColor.trim();
-    if (!c || form.colors.includes(c)) return;
-    setForm((f) => ({ ...f, colors: [...f.colors, c] }));
+    if (!customHex.trim() && !customColor.trim()) return;
+    if (!customHexResolved) {
+      showToast('Enter a valid hex code, e.g. #0B6B4A', 'error');
+      return;
+    }
+    const taken = form.colors.some(
+      (c) => c.toLowerCase() === customNameResolved.toLowerCase()
+    );
+    if (taken) {
+      showToast(`"${customNameResolved}" is already added. Type a different name.`, 'error');
+      return;
+    }
+    setForm((f) => ({ ...f, colors: [...f.colors, customNameResolved] }));
+    setColorHex((map) => ({ ...map, [customNameResolved]: customHexResolved }));
     setCustomColor('');
+    setCustomHex('');
   };
 
   const addImageUrl = () => {
@@ -281,6 +309,12 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
           }
         }
       }
+      const validColorHex: Record<string, string> = {};
+      if (isSlippers) {
+        for (const c of form.colors) {
+          if (colorHex[c]) validColorHex[c] = colorHex[c];
+        }
+      }
       // Coerce the in-progress string values to real numbers only now —
       // during editing they're kept as raw strings (see setVariantQty).
       const finalVariantStock: Record<string, number> = {};
@@ -315,6 +349,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
         images: rest.length > 0 ? [primary, ...rest] : [primary],
         slideImages: validSlides,
         colorImages: validColorImages,
+        colorHex: validColorHex,
         description: form.description,
         isNew: form.isNew,
         isBestSeller: isSlippers && form.isBestSeller,
@@ -548,7 +583,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
                   checked={form.isBestSeller}
                   onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })}
                 />
-                <span className="text-sm">Mark as Best Seller (har listing mein sab se pehle, sunehri VIP card ke saath)</span>
+                <span className="text-sm">Mark as Best Seller (har listing mein sab se pehle, gold border aur badge ke saath)</span>
               </label>
             )}
           </div>
@@ -609,7 +644,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
                       >
                         <span
                           className="w-3.5 h-3.5 border border-stone"
-                          style={{ backgroundColor: COLOR_HEX[color] || '#ccc' }}
+                          style={{ backgroundColor: swatchHex(color, colorHex) }}
                         />
                         {color}
                         {selected && <Check size={12} />}
@@ -627,18 +662,56 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
                           !(DEFAULT_SLIPPER_COLORS as readonly string[]).includes(c)
                       )
                       .map((color) => (
-                        <button
+                        <div
                           key={color}
-                          type="button"
-                          onClick={() => toggleColor(color)}
                           className="flex items-center gap-2 px-3 py-2 border border-bronze bg-bronze/10 text-xs"
                         >
-                          {color} ✕
-                        </button>
+                          <input
+                            type="color"
+                            value={swatchHex(color, colorHex)}
+                            onChange={(e) => {
+                              const hex = e.target.value;
+                              setColorHex((map) => ({ ...map, [color]: hex }));
+                            }}
+                            aria-label={`Change shade of ${color}`}
+                            title="Change shade"
+                            className="w-5 h-5 p-0 border border-stone bg-transparent cursor-pointer"
+                          />
+                          {color}
+                          <button
+                            type="button"
+                            onClick={() => toggleColor(color)}
+                            aria-label={`Remove ${color}`}
+                          >
+                            ✕
+                          </button>
+                        </div>
                       ))}
                   </div>
                 )}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="color"
+                    value={customHexResolved || '#cccccc'}
+                    onChange={(e) => setCustomHex(e.target.value)}
+                    aria-label="Pick a color"
+                    title="Pick a color"
+                    className="w-12 h-12 p-1 border border-stone bg-white cursor-pointer shrink-0"
+                  />
+                  <input
+                    type="text"
+                    value={customHex}
+                    onChange={(e) => setCustomHex(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addCustomColor();
+                      }
+                    }}
+                    placeholder="#0B6B4A"
+                    aria-label="Hex code"
+                    className="input-field !w-28 text-sm"
+                  />
                   <input
                     type="text"
                     value={customColor}
@@ -649,8 +722,11 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
                         addCustomColor();
                       }
                     }}
-                    placeholder="Custom color (e.g. Emerald)"
-                    className="input-field flex-1 text-sm"
+                    placeholder={
+                      typedHex ? `${nameForHex(typedHex)} (auto)` : 'Name (optional)'
+                    }
+                    aria-label="Color name"
+                    className="input-field flex-1 !w-auto min-w-[8rem] text-sm"
                   />
                   <button
                     type="button"
@@ -659,6 +735,10 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
                   >
                     + Add
                   </button>
+                </div>
+                <div className="text-[11px] text-mocha mt-2">
+                  Hex code daalein, color aur naam khud aa jayega. Naam badalna ho
+                  to likh dein.
                 </div>
               </div>
 
@@ -685,7 +765,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
                           <div className="flex items-center gap-2 mb-2.5">
                             <span
                               className="w-4 h-4 rounded-full border border-stone shrink-0"
-                              style={{ backgroundColor: COLOR_HEX[color] || '#ccc' }}
+                              style={{ backgroundColor: swatchHex(color, colorHex) }}
                             />
                             <span className="text-xs font-medium text-charcoal">
                               {color}
@@ -771,7 +851,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
                                 <span
                                   className="w-4 h-4 rounded-full border border-stone"
                                   style={{
-                                    backgroundColor: COLOR_HEX[color] || '#ccc',
+                                    backgroundColor: swatchHex(color, colorHex),
                                   }}
                                 />
                                 <span className="text-xs font-medium text-charcoal">

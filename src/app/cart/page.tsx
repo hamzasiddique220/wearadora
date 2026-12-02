@@ -7,7 +7,8 @@ import Link from 'next/link';
 import { ShoppingBag, Plus, Minus, Trash2, Truck, Package, Banknote, RotateCcw } from 'lucide-react';
 import { useCartStore } from '@/lib/stores/cart';
 import { formatPrice } from '@/lib/utils';
-import { COLOR_HEX, STORE_CONFIG, getDeliveryFee } from '@/lib/constants';
+import { STORE_CONFIG, getDeliveryFee } from '@/lib/constants';
+import { swatchHex } from '@/lib/colors';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { trackInitiateCheckout } from '@/lib/analytics';
 
@@ -113,7 +114,7 @@ export default function CartPage() {
                             className="w-2.5 h-2.5 rounded-full border border-stone"
                             style={{
                               backgroundColor:
-                                COLOR_HEX[item.selectedColor] || '#ccc',
+                                swatchHex(item.selectedColor, item.colorHex),
                             }}
                           />
                           {item.selectedColor}

@@ -90,6 +90,55 @@ export function nameForHex(hex: string): string {
   return best;
 }
 
+/** Shopper-facing color groups for filters, each with its filter dot. */
+export const COLOR_FAMILIES: Record<string, { hex: string; names: string[] }> = {
+  Black: { hex: '#1a1614', names: ['Black', 'Charcoal'] },
+  White: { hex: '#ffffff', names: ['White', 'Off White'] },
+  'Beige & Nude': { hex: '#e3c9b7', names: ['Beige', 'Nude', 'Cream', 'Khaki'] },
+  Gold: { hex: '#d4af37', names: ['Gold', 'Golden', 'Champagne', 'Copper', 'Bronze', 'Rose Gold'] },
+  Silver: { hex: '#c0c0c0', names: ['Silver'] },
+  Grey: { hex: '#8a8a8a', names: ['Grey', 'Gray', 'Ash'] },
+  Brown: { hex: '#6b4423', names: ['Brown', 'Tan', 'Camel', 'Rust', 'Chocolate', 'Coffee'] },
+  Red: { hex: '#c94b4b', names: ['Red'] },
+  Maroon: { hex: '#800000', names: ['Maroon', 'Mehroon', 'Burgundy', 'Wine'] },
+  Pink: { hex: '#ec8fb0', names: ['Pink', 'Blush Pink', 'Baby Pink', 'Hot Pink', 'Magenta'] },
+  'Peach & Orange': { hex: '#f4a27a', names: ['Peach', 'Coral', 'Orange'] },
+  Yellow: { hex: '#f5d327', names: ['Yellow', 'Mustard'] },
+  Green: {
+    hex: '#2e7d3c',
+    names: ['Green', 'Emerald Green', 'Emerald', 'Bottle Green', 'Sea Green', 'Mint', 'Olive', 'Teal'],
+  },
+  Blue: {
+    hex: '#2f6fd0',
+    names: ['Blue', 'Royal Blue', 'Navy Blue', 'Navy', 'Sky Blue', 'Powder Blue', 'Turquoise'],
+  },
+  Purple: { hex: '#6f3196', names: ['Purple', 'Plum', 'Lavender', 'Lilac'] },
+};
+
+const FAMILY_BY_LOWER_NAME = new Map(
+  Object.entries(COLOR_FAMILIES).flatMap(([family, { names }]) =>
+    names.map((name) => [name.toLowerCase(), family] as const)
+  )
+);
+
+/** The filter group a product color belongs to: by its name, then by its saved
+ *  hex, then by any color word in it ("Dark brown"). */
+export function colorFamily(
+  color: string,
+  colorHex?: Record<string, string>
+): string | undefined {
+  const name = color.trim().toLowerCase();
+  const byName = FAMILY_BY_LOWER_NAME.get(name);
+  if (byName) return byName;
+  const hex = colorHex?.[color];
+  if (hex) return FAMILY_BY_LOWER_NAME.get(nameForHex(hex).toLowerCase());
+  return name
+    .split(/[^a-z]+/)
+    .reverse()
+    .map((word) => FAMILY_BY_LOWER_NAME.get(word))
+    .find(Boolean);
+}
+
 /** Swatch color: the product's own hex first, then the known color names. */
 export const swatchHex = (color: string, colorHex?: Record<string, string>): string =>
   colorHex?.[color] || hexForName(color) || UNKNOWN_COLOR;

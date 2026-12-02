@@ -106,6 +106,7 @@ export default async function SlippersCategoryPage({ params, searchParams }: Pag
       <CategoryBanner def={def} image={bannerImage} eyebrow="✦ The Footwear Collection" />
       <ProductGrid
         listings={pagedListings}
+        allIds={listings.map((l) => l.product.id)}
         currentPage={currentPage}
         totalPages={totalPages}
         basePath={`/shoes/${def.slug}`}

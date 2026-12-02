@@ -1,5 +1,7 @@
 import { STORE_CONFIG, DELIVERY_TEXT } from '@/lib/constants';
 import { buildFaqPageSchema } from '@/lib/schema';
+import { SIZE_FAQ } from '@/lib/sizeGuide';
+import SizeGuideButton from '@/components/shop/SizeGuideButton';
 import type { CategoryFaq } from '@/lib/categories';
 import type { Product, ProductType } from '@/types';
 
@@ -44,6 +46,8 @@ export default function ProductFaq({ product, productType }: ProductFaqProps) {
       });
     }
   }
+
+  if (productType === 'slippers') faqs.push(SIZE_FAQ);
 
   faqs.push({
     question: 'What are the delivery charges and timeline?',
@@ -94,6 +98,9 @@ export default function ProductFaq({ product, productType }: ProductFaqProps) {
               </span>
             </summary>
             <p className="mt-3 text-mocha text-sm leading-relaxed">{f.answer}</p>
+            {f.question === SIZE_FAQ.question && (
+              <SizeGuideButton className="mt-3 text-sm text-bronze-ink hover:text-charcoal" />
+            )}
           </details>
         ))}
       </div>

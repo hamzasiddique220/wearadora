@@ -1,3 +1,4 @@
+import { SIZE_FAQ } from '@/lib/sizeGuide';
 import { STORE_CONFIG, CONTACT_PHONE, WHATSAPP_PHONE, DELIVERY_TEXT, DELIVERY_TIMES } from './constants';
 import type { CategoryFaq } from './categories';
 import type { SizeRange } from './sizeRange';
@@ -53,9 +54,9 @@ export function getHomeFaqs(
     },
     {
       id: 'faq-size',
-      question: 'How do I choose the right shoe size?',
+      question: SIZE_FAQ.question,
       // Range comes from the live catalog (getFootwearSizeRange).
-      answer: `Our shoes use standard Pakistani/UK sizes${sizes} and fit true to size, so order your usual size. Not sure? Message us on WhatsApp at ${WHATSAPP_PHONE.display}, available 24/7, and we'll help you choose.`,
+      answer: `Our shoes use Pakistani sizes${sizes}. ${SIZE_FAQ.answer} Not sure? Message us on WhatsApp at ${WHATSAPP_PHONE.display}, available 24/7, and we'll help you choose.`,
     },
     {
       id: 'faq-returns',

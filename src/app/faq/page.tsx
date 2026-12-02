@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { STORE_CONFIG, CONTACT_PHONE, WHATSAPP_PHONE, DELIVERY_TEXT } from '@/lib/constants';
+import { SIZE_FAQ } from '@/lib/sizeGuide';
+import SizeGuideButton from '@/components/shop/SizeGuideButton';
 import Breadcrumbs from '@/components/layout/Breadcrumbs';
 
 export const metadata: Metadata = {
@@ -59,6 +61,7 @@ const faqs: Faq[] = [
     q: 'Do you offer Cash on Delivery (COD)?',
     a: 'Yes — Cash on Delivery is available anywhere in Pakistan. You pay the rider when the parcel arrives. We also accept bank transfer, Easypaisa and JazzCash.',
   },
+  { q: SIZE_FAQ.question, a: SIZE_FAQ.answer },
   {
     q: 'What is your return / exchange policy?',
     a: 'You can request a return or exchange within 7 days of receiving your order. Items must be unused, in their original packaging, and returned with the order number. For hygiene reasons, earrings can be exchanged but are not eligible for refund unless they arrive damaged. Full details are on our Return & Exchange Policy page.',
@@ -134,6 +137,9 @@ export default function FaqPage() {
               <p className="mt-3 text-mocha text-sm md:text-base leading-relaxed">
                 {f.a}
               </p>
+              {f.q === SIZE_FAQ.question && (
+                <SizeGuideButton className="mt-3 text-sm text-bronze-ink hover:text-charcoal" />
+              )}
             </details>
           ))}
         </div>

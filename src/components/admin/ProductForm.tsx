@@ -10,6 +10,7 @@ import {
   PRODUCT_CATEGORIES,
   SLIPPER_SIZES,
   DEFAULT_SLIPPER_COLORS,
+  OCCASIONS,
   getProductType,
 } from '@/lib/constants';
 import {
@@ -64,6 +65,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
     soldCount: p?.soldCount ? String(p.soldCount) : '',
     sizes: p?.sizes ? [...p.sizes] : ([] as number[]),
     colors: p?.colors ? [...p.colors] : ([] as string[]),
+    occasions: p?.occasions ? [...p.occasions] : ([] as string[]),
   });
 
   const [form, setForm] = useState(() => buildInitial(product));
@@ -357,6 +359,7 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
         sizes: usesVariantStock ? [] : isSlippers ? form.sizes : [],
         colors: isSlippers ? form.colors : [],
         variantStock: usesVariantStock ? finalVariantStock : {},
+        occasions: form.occasions,
       };
 
       if (product?.id) {
@@ -564,6 +567,43 @@ export default function ProductForm({ product, isOpen, onClose }: ProductFormPro
             />
             <div className="text-[10px] text-mocha mt-1">
               Card aur product page par &ldquo;25 sold&rdquo; dikhega. Khali ya 0 ho to nahi dikhega.
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[10px] tracking-[0.3em] uppercase text-mocha mb-2">
+              Occasion
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {OCCASIONS.map(({ slug, label }) => {
+                const selected = form.occasions.includes(slug);
+                return (
+                  <button
+                    key={slug}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        occasions: selected
+                          ? f.occasions.filter((o) => o !== slug)
+                          : [...f.occasions, slug],
+                      }))
+                    }
+                    className={`flex items-center gap-2 px-3 py-2 border text-xs transition-all ${
+                      selected
+                        ? 'bg-charcoal text-cream border-charcoal'
+                        : 'bg-white border-stone hover:border-charcoal'
+                    }`}
+                  >
+                    {label}
+                    {selected && <Check size={12} />}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="text-[10px] text-mocha mt-1">
+              Customer isi se filter karega. Ek se zyada bhi chun sakte hain.
             </div>
           </div>
 

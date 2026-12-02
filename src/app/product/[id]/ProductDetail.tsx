@@ -3,6 +3,8 @@
 import { useEffect, useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { sizeConversion } from '@/lib/sizeGuide';
+import SizeGuideButton from '@/components/shop/SizeGuideButton';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
@@ -361,12 +363,7 @@ export default function ProductDetail({
                         Size {selectedSize}
                       </span>
                     )}
-                    <Link
-                      href="/#faq"
-                      className="text-[11px] text-mocha underline underline-offset-4 hover:text-bronze"
-                    >
-                      Size guide
-                    </Link>
+                    <SizeGuideButton />
                   </div>
                 </div>
                 {availableSizes.length === 0 ? (
@@ -399,6 +396,11 @@ export default function ProductDetail({
                       );
                     })}
                   </div>
+                )}
+                {selectedSize !== undefined && sizeConversion(selectedSize) && (
+                  <p className="mt-2.5 text-[12px] text-mocha" aria-live="polite">
+                    Pakistani size {selectedSize} = {sizeConversion(selectedSize)}
+                  </p>
                 )}
               </div>
             )}

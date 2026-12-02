@@ -4,8 +4,13 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { useProductsData } from '@/lib/stores/data';
+import { matchedColor, matchesSearch } from '@/lib/productFilters';
+import { useProductFilters } from '@/hooks/useProductFilters';
+import FilterBar from '@/components/shop/FilterBar';
 import ProductCard from '@/components/shop/ProductCard';
 import EmptyState from '@/components/ui/EmptyState';
+import type { Product } from '@/types';
 import type { ColorListing } from '@/lib/variants';
 
 const ProductModal = dynamic(() => import('@/components/shop/ProductModal'), {
@@ -22,6 +27,9 @@ export interface CategoryFilterLink {
 interface ProductGridProps {
   /** Already-paginated slice of product cards to render on this page. */
   listings: ColorListing[];
+  /** Ids of every product in the category, in display order. Search and filters
+   *  cover all of them, not just this page. */
+  allIds: string[];
   currentPage: number;
   totalPages: number;
   /** Category URL, e.g. '/jewelry/necklace' — pagination links append `?page=`. */
@@ -35,6 +43,7 @@ interface ProductGridProps {
 
 export default function ProductGrid({
   listings,
+  allIds,
   currentPage,
   totalPages,
   basePath,
@@ -46,19 +55,25 @@ export default function ProductGrid({
   const [searchQuery, setSearchQuery] = useState('');
   const deferredQuery = useDeferredValue(searchQuery);
 
-  // Searches the cards on this page, same as the collection page's search box.
-  const visible = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase();
-    if (!q) return listings;
-    return listings.filter(({ product, color }) =>
-      [product.name, color, product.category, product.sku]
-        .filter(Boolean)
-        .some((field) => String(field).toLowerCase().includes(q))
-    );
-  }, [listings, deferredQuery]);
+  // The page already carries the whole catalogue (DataInitializer), so the full
+  // category is looked up from it instead of being sent a second time.
+  const { products: storeProducts } = useProductsData();
+  const searching = deferredQuery.trim().length > 0;
+  const searched = useMemo(() => {
+    const byId = new Map(storeProducts.map((p) => [p.id, p]));
+    const all = allIds.map((id) => byId.get(id)).filter((p): p is Product => !!p);
+    const base = all.length > 0 ? all : listings.map((l) => l.product);
+    return base.filter((p) => matchesSearch(p, deferredQuery));
+  }, [storeProducts, allIds, listings, deferredQuery]);
+
+  const filterState = useProductFilters(searched);
+  const { filters: productFilters, filtered, isActive } = filterState;
+  const narrowed = searching || isActive;
+
+  // Untouched, the page shows its own server-paginated slice.
+  const visible: Product[] = narrowed ? filtered : listings.map((l) => l.product);
 
   const pageHref = (page: number) => (page <= 1 ? basePath : `${basePath}?page=${page}`);
-  const searching = deferredQuery.trim().length > 0;
 
   return (
     <div className="max-w-[1400px] mx-auto px-3 sm:px-6 md:px-12 pt-5 md:pt-6 pb-8 md:pb-12">
@@ -110,29 +125,38 @@ export default function ProductGrid({
         </div>
       </div>
 
+      {allIds.length > 0 && (
+        <FilterBar state={filterState} total={narrowed ? filtered.length : allIds.length} />
+      )}
+
       {visible.length === 0 ? (
         <EmptyState
           message={
-            searching ? 'No products match your search. Try a different word.' : emptyMessage
+            narrowed
+              ? 'No products match. Try a different word or remove a filter.'
+              : emptyMessage
           }
         />
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 md:gap-4">
-          {visible.map((listing, i) => (
-            <ProductCard
-              key={`${listing.product.id}-${listing.color ?? ''}`}
-              product={listing.product}
-              color={listing.color}
-              onClick={() => setSelected(listing)}
-              delay={i * 0.03}
-              // The banner image is the page's only `priority` image (LCP).
-              priority={false}
-            />
-          ))}
+          {visible.map((product, i) => {
+            const previewColor = matchedColor(product, productFilters);
+            return (
+              <ProductCard
+                key={`${product.id}-${previewColor ?? ''}`}
+                product={product}
+                previewColor={previewColor}
+                onClick={() => setSelected({ product, color: previewColor })}
+                delay={Math.min(i, 12) * 0.03}
+                // The banner image is the page's only `priority` image (LCP).
+                priority={false}
+              />
+            );
+          })}
         </div>
       )}
 
-      {totalPages > 1 && !searching && (
+      {totalPages > 1 && !narrowed && (
         <nav
           aria-label="Pagination"
           className="mt-10 md:mt-14 flex items-center justify-center gap-2"

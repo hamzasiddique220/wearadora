@@ -60,7 +60,8 @@ export default function TermsPage() {
           watches. Our jewellery is artificial
           (fashion) jewellery with a gold-, silver- or rose-tone finish over a
           base metal; it is not solid gold and the stones are not real
-          diamonds. Shoes use standard Pakistani/UK sizes and fit true to size.
+          diamonds. Shoes use Pakistani sizes, as listed in our
+          size guide.
         </p>
       ),
     },

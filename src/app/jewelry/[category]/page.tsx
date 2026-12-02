@@ -112,6 +112,7 @@ export default async function JewelryCategoryPage({ params, searchParams }: Page
       <CategoryBanner def={def} image={bannerImage} eyebrow="✦ The Jewellery Collection" />
       <ProductGrid
         listings={pagedListings}
+        allIds={listings.map((l) => l.product.id)}
         currentPage={currentPage}
         totalPages={totalPages}
         basePath={`/jewelry/${def.slug}`}

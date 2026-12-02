@@ -1,6 +1,8 @@
 import { STORE_CONFIG } from '@/lib/constants';
 import { formatPrice } from '@/lib/utils';
 import { buildFaqPageSchema } from '@/lib/schema';
+import { SLIPPERS_CATEGORY_SLUGS } from '@/lib/footwearCategories';
+import SizeGuideButton from '@/components/shop/SizeGuideButton';
 import type { CategoryDef, CategoryFaq } from '@/lib/categories';
 import type { Product } from '@/types';
 
@@ -26,6 +28,7 @@ export default function CategoryFAQ({ def, products }: CategoryFAQProps) {
   };
 
   const faqs = [def.faqs[0], priceFaq, ...def.faqs.slice(1)];
+  const isShoes = SLIPPERS_CATEGORY_SLUGS.includes(def.slug);
   const faqSchema = buildFaqPageSchema(faqs);
 
   return (
@@ -53,6 +56,9 @@ export default function CategoryFAQ({ def, products }: CategoryFAQProps) {
             <p className="mt-3 text-mocha text-sm md:text-base leading-relaxed">
               {f.answer}
             </p>
+            {isShoes && f.question.startsWith('What size') && (
+              <SizeGuideButton className="mt-3 text-sm text-bronze-ink hover:text-charcoal" />
+            )}
           </details>
         ))}
       </div>

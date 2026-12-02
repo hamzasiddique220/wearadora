@@ -7,6 +7,9 @@ import { useVisibleProductsData } from '@/lib/stores/data';
 import { Product } from '@/types';
 import { normalizeCategory } from '@/lib/constants';
 import { expandColorListings, type ColorListing } from '@/lib/variants';
+import { matchedColor, matchesSearch } from '@/lib/productFilters';
+import { useProductFilters } from '@/hooks/useProductFilters';
+import FilterBar from '@/components/shop/FilterBar';
 import ProductCard from '@/components/shop/ProductCard';
 import EmptyState from '@/components/ui/EmptyState';
 import Loading from '@/components/ui/Loading';
@@ -57,21 +60,18 @@ function ShopContent({ initialProducts }: ShopClientProps) {
     [products]
   );
 
-  const filteredProducts = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase();
-    return products.filter((p) => {
+  const baseProducts = useMemo(() => {
+    const matching = products.filter((p) => {
       const productCat = normalizeCategory(p.category as string);
       const matchCat =
         selectedCategory === 'all' || productCat === selectedCategory;
-      const matchSearch = !q || p.name.toLowerCase().includes(q);
-      return matchCat && matchSearch;
+      return matchCat && matchesSearch(p, deferredQuery);
     });
+    return expandColorListings(matching).map((l) => l.product);
   }, [products, selectedCategory, deferredQuery]);
 
-  const listings = useMemo(
-    () => expandColorListings(filteredProducts),
-    [filteredProducts]
-  );
+  const filterState = useProductFilters(baseProducts);
+  const { filtered: filteredProducts, filters } = filterState;
 
   return (
     <>
@@ -124,21 +124,26 @@ function ShopContent({ initialProducts }: ShopClientProps) {
           ))}
         </div>
 
+        {!loading && <FilterBar state={filterState} total={filteredProducts.length} />}
+
         {loading ? (
           <Loading message="Loading products..." />
         ) : filteredProducts.length === 0 ? (
-          <EmptyState message="No products found. Try a different search or category." />
+          <EmptyState message="No products found. Try a different search or remove a filter." />
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
-            {listings.map((listing, i) => (
-              <ProductCard
-                key={`${listing.product.id}-${listing.color ?? ''}`}
-                product={listing.product}
-                color={listing.color}
-                onClick={() => setSelected(listing)}
-                delay={i * 0.03}
-              />
-            ))}
+            {filteredProducts.map((product, i) => {
+              const previewColor = matchedColor(product, filters);
+              return (
+                <ProductCard
+                  key={`${product.id}-${previewColor ?? ''}`}
+                  product={product}
+                  previewColor={previewColor}
+                  onClick={() => setSelected({ product, color: previewColor })}
+                  delay={Math.min(i, 12) * 0.03}
+                />
+              );
+            })}
           </div>
         )}
       </div>

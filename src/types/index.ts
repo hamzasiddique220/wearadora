@@ -53,6 +53,8 @@ export interface Product {
   /** Admin-entered number of pieces sold, shown as "25 sold". Hidden when 0. */
   soldCount?: number;
   tag?: string;
+  /** Slugs from OCCASIONS (lib/constants), e.g. ['party', 'wedding']. */
+  occasions?: string[];
   /** Jewellery only. See ProductMaterial — unset/null if not confirmed. */
   material?: ProductMaterial | null;
   createdAt: string;

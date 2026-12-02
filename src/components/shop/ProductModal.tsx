@@ -19,6 +19,8 @@ import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
 import { useUIStore } from '@/lib/stores/ui';
 import { formatPrice, formatSold, productHandle } from '@/lib/utils';
+import { sizeConversion } from '@/lib/sizeGuide';
+import SizeGuideButton from '@/components/shop/SizeGuideButton';
 import { getProductType } from '@/lib/constants';
 import { swatchHex } from '@/lib/colors';
 import { sizesForColor, stockForVariant, totalVariantStock } from '@/lib/variants';
@@ -293,9 +295,12 @@ export default function ProductModal({ product, initialColor, onClose }: Product
                 <label className="text-[10px] tracking-[0.3em] uppercase text-mocha">
                   Select Size
                 </label>
-                {selectedSize && (
-                  <span className="text-xs text-charcoal">Size {selectedSize}</span>
-                )}
+                <div className="flex items-center gap-3">
+                  {selectedSize && (
+                    <span className="text-xs text-charcoal">Size {selectedSize}</span>
+                  )}
+                  <SizeGuideButton />
+                </div>
               </div>
               {availableSizes.length === 0 ? (
                 <p className="text-xs text-mocha italic">
@@ -326,6 +331,11 @@ export default function ProductModal({ product, initialColor, onClose }: Product
                     );
                   })}
                 </div>
+              )}
+              {selectedSize !== undefined && sizeConversion(selectedSize) && (
+                <p className="mt-2.5 text-[12px] text-mocha" aria-live="polite">
+                  Pakistani size {selectedSize} = {sizeConversion(selectedSize)}
+                </p>
               )}
             </div>
           )}

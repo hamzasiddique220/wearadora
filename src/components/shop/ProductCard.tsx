@@ -21,6 +21,9 @@ interface ProductCardProps {
   product: Product;
   /** Card represents only this color of a multi-color product. */
   color?: string;
+  /** Color whose photo shows first (e.g. the one being filtered by); the card
+   *  still stands for the whole product. */
+  previewColor?: string;
   onClick: () => void;
   delay?: number;
   /** Card sits on a dark (e.g. charcoal) background — softens its outline there. */
@@ -35,6 +38,7 @@ const CARD_SIZES =
 export default function ProductCard({
   product,
   color,
+  previewColor,
   onClick,
   delay = 0,
   theme = 'light',
@@ -55,7 +59,7 @@ export default function ProductCard({
   const [hoverWide, setHoverWide] = useState(false);
   const isWide = (e: React.SyntheticEvent<HTMLImageElement>) =>
     e.currentTarget.naturalWidth > e.currentTarget.naturalHeight;
-  const [cardColor, setCardColor] = useState<string | undefined>(color);
+  const [cardColor, setCardColor] = useState<string | undefined>(color ?? previewColor);
 
   const productType =
     product.productType || getProductType(product.category as string);

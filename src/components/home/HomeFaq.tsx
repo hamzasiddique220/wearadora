@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SizeGuideButton from '@/components/shop/SizeGuideButton';
 import { getHomeFaqs } from '@/lib/homeFaq';
 import { buildFaqPageSchema } from '@/lib/schema';
 import type { SizeRange } from '@/lib/sizeRange';
@@ -48,6 +49,9 @@ export default function HomeFaq({ jewelryEnabled, sizeRange }: HomeFaqProps) {
               {f.question}
             </h3>
             <p className="text-mocha text-sm md:text-base leading-relaxed">{f.answer}</p>
+            {f.id === 'faq-size' && (
+              <SizeGuideButton className="mt-3 text-sm text-bronze-ink hover:text-charcoal" />
+            )}
           </div>
         ))}
       </div>

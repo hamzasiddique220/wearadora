@@ -163,6 +163,15 @@ export const COLOR_HEX: Record<string, string> = {
   White: '#ffffff',
 };
 
+/** Where a piece is worn. Set per product in admin; shoppers filter by it. */
+export const OCCASIONS = [
+  { slug: 'daily', label: 'Daily Wear' },
+  { slug: 'party', label: 'Party Wear' },
+  { slug: 'wedding', label: 'Wedding Wear' },
+  { slug: 'office', label: 'Office Wear' },
+  { slug: 'festive', label: 'Eid & Festive' },
+] as const;
+
 export const ORDER_STATUSES = [
   'pending',
   'confirmed',

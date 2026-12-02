@@ -69,6 +69,7 @@ export default async function BestSellersPage({ searchParams }: PageProps) {
       />
       <ProductGrid
         listings={pagedListings}
+        allIds={listings.map((l) => l.product.id)}
         currentPage={currentPage}
         totalPages={totalPages}
         basePath={SHOES_BEST_SELLERS_PATH}

@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Instagram, Facebook, Phone, Mail, MapPin } from 'lucide-react';
 import { STORE_CONFIG, SOCIAL_LINKS, CONTACT_PHONE, DELIVERY_TEXT } from '@/lib/constants';
 import { JEWELRY_CATEGORY_DEFS } from '@/lib/categories';
+import SizeGuideButton from '@/components/shop/SizeGuideButton';
 import { useSiteSettingsData } from '@/lib/stores/data';
 import { trackContact } from '@/lib/analytics';
 
@@ -137,6 +138,11 @@ export default function Footer({ initialJewelryEnabled = false }: FooterProps) {
               <Link href="/faq" className="hover:text-bronze">
                 FAQs
               </Link>
+            </li>
+            <li>
+              <SizeGuideButton className="no-underline hover:text-bronze">
+                Shoe Size Guide
+              </SizeGuideButton>
             </li>
             <li>
               <Link href="/return-policy" className="hover:text-bronze">

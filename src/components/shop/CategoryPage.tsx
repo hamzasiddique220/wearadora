@@ -16,6 +16,9 @@ import {
 import { categoryHrefFor, collectionFor } from '@/lib/collections';
 import { SHOES_BEST_SELLERS_PATH } from '@/lib/footwearCategories';
 import { expandColorListings, type ColorListing } from '@/lib/variants';
+import { matchedColor, matchesSearch } from '@/lib/productFilters';
+import { useProductFilters } from '@/hooks/useProductFilters';
+import FilterBar from '@/components/shop/FilterBar';
 import ProductCard from '@/components/shop/ProductCard';
 import EmptyState from '@/components/ui/EmptyState';
 import Loading from '@/components/ui/Loading';
@@ -131,23 +134,20 @@ function CategoryContent({
     }
   }, [subCategories]);
 
-  const filteredProducts = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase();
-    return products.filter((p) => {
+  const baseProducts = useMemo(() => {
+    const matching = products.filter((p) => {
       const type = p.productType || getProductType(p.category as string);
       if (type !== productType) return false;
       const productCat = normalizeCategory(p.category as string);
       const matchCat =
         selectedCategory === 'all' || productCat === selectedCategory;
-      const matchSearch = !q || p.name.toLowerCase().includes(q);
-      return matchCat && matchSearch;
+      return matchCat && matchesSearch(p, deferredQuery);
     });
+    return expandColorListings(matching).map((l) => l.product);
   }, [products, selectedCategory, deferredQuery, productType]);
 
-  const listings = useMemo(
-    () => expandColorListings(filteredProducts),
-    [filteredProducts]
-  );
+  const filterState = useProductFilters(baseProducts);
+  const { filtered: filteredProducts, filters } = filterState;
 
   // A large feature photo always fills its panel; the cut-out "product"
   // treatment is only for the regular, shorter hero.
@@ -317,27 +317,32 @@ function CategoryContent({
           </div>
         </div>
 
+        {!loading && <FilterBar state={filterState} total={filteredProducts.length} />}
+
         {loading ? (
           <Loading message="Loading products..." />
         ) : filteredProducts.length === 0 ? (
           <EmptyState
-            message={`No ${itemNoun} found. Try a different search or category.`}
+            message={`No ${itemNoun} found. Try a different search or remove a filter.`}
           />
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 md:gap-4">
-            {listings.map((listing, i) => (
-              <ProductCard
-                key={`${listing.product.id}-${listing.color ?? ''}`}
-                product={listing.product}
-                color={listing.color}
-                onClick={() => setSelected(listing)}
-                delay={i * 0.03}
-                // The hero image is the page's only `priority` image (LCP).
-                // Cards use native lazy-loading; the browser still fetches
-                // the ones already in/near the viewport immediately.
-                priority={false}
-              />
-            ))}
+            {filteredProducts.map((product, i) => {
+              const previewColor = matchedColor(product, filters);
+              return (
+                <ProductCard
+                  key={`${product.id}-${previewColor ?? ''}`}
+                  product={product}
+                  previewColor={previewColor}
+                  onClick={() => setSelected({ product, color: previewColor })}
+                  delay={Math.min(i, 12) * 0.03}
+                  // The hero image is the page's only `priority` image (LCP).
+                  // Cards use native lazy-loading; the browser still fetches
+                  // the ones already in/near the viewport immediately.
+                  priority={false}
+                />
+              );
+            })}
           </div>
         )}
       </div>

@@ -1,14 +1,17 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { Plus, Edit3, Trash2 } from 'lucide-react';
+import { Plus, Edit3, Trash2, Search } from 'lucide-react';
 import { Product, ProductType } from '@/types';
 import { useProducts } from '@/hooks/useProducts';
 import { productService } from '@/lib/services/products';
 import { useUIStore } from '@/lib/stores/ui';
 import { formatPrice } from '@/lib/utils';
-import { getProductType } from '@/lib/constants';
+import { getProductType, OCCASIONS } from '@/lib/constants';
+import { LOW_STOCK, matchesSearch } from '@/lib/productFilters';
+import { useProductFilters } from '@/hooks/useProductFilters';
+import FilterBar from '@/components/shop/FilterBar';
 import ProductForm from '@/components/admin/ProductForm';
 import EmptyState from '@/components/ui/EmptyState';
 
@@ -20,12 +23,34 @@ export default function AdminProductsPage() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [typeFilter, setTypeFilter] = useState<'all' | ProductType>('all');
 
-  const filtered = useMemo(() => {
-    if (typeFilter === 'all') return products;
-    return products.filter(
-      (p) => (p.productType || getProductType(p.category as string)) === typeFilter
-    );
-  }, [products, typeFilter]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const deferredQuery = useDeferredValue(searchQuery);
+
+  const base = useMemo(
+    () =>
+      products.filter(
+        (p) =>
+          (typeFilter === 'all' ||
+            (p.productType || getProductType(p.category as string)) === typeFilter) &&
+          matchesSearch(p, deferredQuery, true)
+      ),
+    [products, typeFilter, deferredQuery]
+  );
+  const filterState = useProductFilters(base, true);
+  const { filtered } = filterState;
+
+  // Saved straight from the list, so a whole catalogue can be tagged quickly.
+  const toggleOccasion = async (p: Product, slug: string) => {
+    const own = p.occasions || [];
+    try {
+      await productService.update(p.id, {
+        occasions: own.includes(slug) ? own.filter((o) => o !== slug) : [...own, slug],
+      });
+    } catch (error) {
+      console.error('Occasion save error:', error);
+      showToast('Could not save the occasion', 'error');
+    }
+  };
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this product?')) return;
@@ -86,12 +111,30 @@ export default function AdminProductsPage() {
           </div>
         </div>
 
+        <div className="relative mb-4">
+          <Search
+            size={16}
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-bronze-ink pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by name, SKU, tag, color or category…"
+            aria-label="Search products"
+            className="w-full h-11 pl-10 pr-4 bg-white border border-stone rounded-full text-sm focus:border-bronze"
+          />
+        </div>
+
+        <FilterBar state={filterState} total={filtered.length} admin />
+
         {filtered.length === 0 ? (
           <EmptyState
             message={
               products.length === 0
                 ? "No products yet. Click 'New Product' to add your first one."
-                : 'No products match this filter.'
+                : 'No products match. Change the search or remove a filter.'
             }
           />
         ) : (
@@ -120,13 +163,39 @@ export default function AdminProductsPage() {
                   </div>
                   <h3 className="font-serif text-lg mb-1">{p.name}</h3>
                   {p.tag && (
-                    <div className="text-[10px] tracking-[0.15em] uppercase text-mocha mb-2">
+                    <div className="text-[10px] tracking-[0.15em] uppercase text-mocha mb-2 line-clamp-1">
                       #{p.tag}
                     </div>
                   )}
                   <div className="flex justify-between items-center mb-4">
                     <span className="font-medium">{formatPrice(p.price)}</span>
-                    <span className="text-xs text-mocha">Stock: {p.stock}</span>
+                    <span
+                      className={`text-xs ${
+                        p.stock <= LOW_STOCK ? 'font-medium text-[#b23a3a]' : 'text-mocha'
+                      }`}
+                    >
+                      {p.stock > 0 ? `Stock: ${p.stock}` : 'Out of stock'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 mb-4" role="group" aria-label="Occasion">
+                    {OCCASIONS.map(({ slug, label }) => {
+                      const on = !!p.occasions?.includes(slug);
+                      return (
+                        <button
+                          key={slug}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => toggleOccasion(p, slug)}
+                          className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+                            on
+                              ? 'bg-bronze border-bronze text-white'
+                              : 'bg-white border-stone text-mocha hover:border-charcoal'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
                   </div>
                   <div className="flex gap-2">
                     <button

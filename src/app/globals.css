@@ -514,6 +514,22 @@ select:focus-visible {
   transition: box-shadow 0.4s ease, transform 0.4s ease;
 }
 
+/* Best seller card: gold frame with a soft glow, a gold band across the top of
+   the photo and a champagne text panel. Light and still on purpose. */
+.vip-frame {
+  background: linear-gradient(160deg, #e9cd84, #b98d35 45%, #ecd28c);
+  box-shadow: 0 14px 30px -16px rgba(185, 141, 53, 0.75);
+}
+
+.vip-band {
+  background: linear-gradient(90deg, #d3ac55, #f4e0a6 50%, #d3ac55);
+  color: #3a2a10;
+}
+
+.vip-panel {
+  background: linear-gradient(180deg, #fbeecb, #fffaf0);
+}
+
 /* Best seller badge: soft champagne, readable on any photo. */
 .vip-badge {
   background: #f6ead0;

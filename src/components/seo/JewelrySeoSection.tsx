@@ -1,4 +1,4 @@
-import { STORE_CONFIG } from '@/lib/constants';
+import { DELIVERY_TEXT, STORE_CONFIG } from '@/lib/constants';
 import { productHandle, formatPrice } from '@/lib/utils';
 import type { Product } from '@/types';
 
@@ -42,7 +42,7 @@ export default function JewelrySeoSection({
     },
     {
       question: 'Is cash on delivery available across Pakistan?',
-      answer: `Yes, cash on delivery is available nationwide across Pakistan. Delivery takes ${STORE_CONFIG.deliveryDays}, and delivery is free on orders above ${freeOver}.`,
+      answer: `Yes, cash on delivery is available nationwide across Pakistan. Delivery takes ${DELIVERY_TEXT.summary}, and delivery is free on orders above ${freeOver}.`,
     },
     {
       question: 'Can I return or exchange the jewellery?',
@@ -119,7 +119,7 @@ export default function JewelrySeoSection({
           and {formatPrice(maxPrice)}. Every piece shines like fine jewellery at
           a fraction of the price, in gold-, silver- and rose-tone finishes. We
           deliver nationwide in{' '}
-          {STORE_CONFIG.deliveryDays} with cash on delivery, free delivery on
+          {DELIVERY_TEXT.summary} with cash on delivery, free delivery on
           orders above {freeOver}, and a 7-day exchange.
         </p>
       </div>

@@ -1,5 +1,5 @@
 import { CartItem, CustomerInfo } from '@/types';
-import { STORE_CONFIG } from './constants';
+import { DELIVERY_TEXT, STORE_CONFIG } from './constants';
 import { formatPrice } from './utils';
 
 export interface OrderMessageData {
@@ -50,7 +50,7 @@ export const buildOrderMessage = (data: OrderMessageData): string => {
       deliveryFee === 0 ? 'FREE' : formatPrice(deliveryFee)
     }\n`;
   msg += `💰 *TOTAL: ${formatPrice(total)}*\n`;
-  msg += `🚚 Est. delivery: ${STORE_CONFIG.deliveryDays}\n`;
+  msg += `🚚 Est. delivery: ${DELIVERY_TEXT.summary}\n`;
   msg += `━━━━━━━━━━━━━━━━━━\n`;
   msg += `_Please confirm this order to proceed._`;
 

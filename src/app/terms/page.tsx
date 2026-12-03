@@ -105,8 +105,7 @@ export default function TermsPage() {
       title: '6. Delivery',
       body: (
         <p>
-          Estimated delivery is {DELIVERY_TEXT.karachi} in Karachi and{' '}
-          {DELIVERY_TEXT.restOfPakistan} elsewhere in Pakistan. With online
+          Estimated delivery is {DELIVERY_TEXT.summary}. With online
           payment, urgent delivery takes {DELIVERY_TIMES.urgent.karachi}{' '}
           working day in Karachi and {DELIVERY_TIMES.urgent.punjab} working
           days in Punjab. Delivery times are estimates. See{' '}

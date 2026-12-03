@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { ShoppingBag, Plus, Minus, Trash2, Truck, Package, Banknote, RotateCcw } from 'lucide-react';
 import { useCartStore } from '@/lib/stores/cart';
 import { formatPrice } from '@/lib/utils';
-import { STORE_CONFIG, getDeliveryFee } from '@/lib/constants';
+import { DELIVERY_TEXT, STORE_CONFIG, getDeliveryFee } from '@/lib/constants';
 import { swatchHex } from '@/lib/colors';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { trackInitiateCheckout } from '@/lib/analytics';
@@ -250,7 +250,7 @@ export default function CartPage() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Truck size={15} className="text-[#d9b866] shrink-0" aria-hidden="true" />
-                Delivered in {STORE_CONFIG.deliveryDays}
+                Delivered in {DELIVERY_TEXT.summary}
               </li>
             </ul>
           </div>

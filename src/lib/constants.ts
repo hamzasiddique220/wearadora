@@ -31,13 +31,14 @@ export const WHATSAPP_PHONE = {
 } as const;
 
 /**
- * Delivery times — source of truth is the shipping page policy:
- * Karachi 4–5 working days, rest of Pakistan 6–7 working days.
+ * Delivery times, in working days. Every page reads them from here.
+ * `sindhPunjab` includes Islamabad. "Rest of Pakistan" is the northern areas, KPK, Balochistan and anywhere else.
  * Urgent (online payment only): Karachi 1, Punjab 2 working days.
  */
 export const DELIVERY_TIMES = {
-  karachi: { min: 4, max: 5 },
-  restOfPakistan: { min: 6, max: 7 },
+  karachi: { min: 1, max: 2 },
+  sindhPunjab: { min: 2, max: 4 },
+  restOfPakistan: { min: 4, max: 7 },
   urgent: { karachi: 1, punjab: 2 },
 } as const;
 
@@ -45,12 +46,20 @@ const range = (r: { min: number; max: number }) => `${r.min}–${r.max}`;
 
 export const DELIVERY_TEXT = {
   karachi: `${range(DELIVERY_TIMES.karachi)} working days`,
+  sindhPunjab: `${range(DELIVERY_TIMES.sindhPunjab)} working days`,
   restOfPakistan: `${range(DELIVERY_TIMES.restOfPakistan)} working days`,
   /** Full sentence fragment for FAQs / footers. */
-  summary: `${range(DELIVERY_TIMES.karachi)} working days in Karachi, ${range(DELIVERY_TIMES.restOfPakistan)} working days elsewhere in Pakistan`,
+  summary: `${range(DELIVERY_TIMES.karachi)} working days in Karachi, ${range(DELIVERY_TIMES.sindhPunjab)} in Sindh, Punjab and Islamabad, and ${range(DELIVERY_TIMES.restOfPakistan)} in northern areas and the rest of Pakistan`,
   /** Short nationwide range for tight UI slots (announcement bar, cart). */
   short: `${DELIVERY_TIMES.karachi.min}–${DELIVERY_TIMES.restOfPakistan.max} working days`,
 } as const;
+
+/** The same times as a list, for product pages. */
+export const DELIVERY_ZONES = [
+  { name: 'Karachi', time: DELIVERY_TEXT.karachi },
+  { name: 'Sindh, Punjab & Islamabad', time: DELIVERY_TEXT.sindhPunjab },
+  { name: 'Northern areas & others', time: DELIVERY_TEXT.restOfPakistan },
+] as const;
 
 export const STORE_CONFIG = {
   // Brand name used everywhere in text — page titles, meta tags, structured
@@ -66,8 +75,8 @@ export const STORE_CONFIG = {
   location: 'Karachi, Pakistan',
   deliveryFee: 250,
   freeDeliveryMinTotal: 4500,
-  /** Short nationwide range ("4–7 working days"). Prefer DELIVERY_TEXT.summary
-   *  wherever there's room for the Karachi / rest-of-Pakistan split. */
+  /** Short nationwide range ("1–7 working days"). Prefer DELIVERY_TEXT.summary
+   *  wherever there's room for the split by area. */
   deliveryDays: DELIVERY_TEXT.short,
   // KEPT IN SYNC BY HAND with the SITE_URL constant at the top of
   // next.config.mjs (same env var, same fallback, same trailing-slash strip)

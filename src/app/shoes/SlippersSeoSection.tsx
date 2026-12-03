@@ -1,4 +1,4 @@
-import { STORE_CONFIG, SLIPPER_SIZES } from '@/lib/constants';
+import { DELIVERY_TEXT, STORE_CONFIG, SLIPPER_SIZES } from '@/lib/constants';
 import { productHandle, formatPrice } from '@/lib/utils';
 import type { Product } from '@/types';
 
@@ -31,7 +31,7 @@ export default function SlippersSeoSection({ products }: SlippersSeoSectionProps
     },
     {
       question: 'Is cash on delivery available across Pakistan?',
-      answer: `Yes, cash on delivery is available nationwide across Pakistan. Delivery takes ${STORE_CONFIG.deliveryDays}, and delivery is free on orders above ${freeOver}.`,
+      answer: `Yes, cash on delivery is available nationwide across Pakistan. Delivery takes ${DELIVERY_TEXT.summary}, and delivery is free on orders above ${freeOver}.`,
     },
     {
       question: "Can I exchange shoes if the size doesn't fit?",
@@ -99,7 +99,7 @@ export default function SlippersSeoSection({ products }: SlippersSeoSectionProps
           everyday flats, priced between {formatPrice(minPrice)} and{' '}
           {formatPrice(maxPrice)}. Every pair is made in-house in Karachi with
           more than 40 years of cobbling craftsmanship. We deliver nationwide in{' '}
-          {STORE_CONFIG.deliveryDays} with cash on delivery, free delivery on
+          {DELIVERY_TEXT.summary} with cash on delivery, free delivery on
           orders above {freeOver}, and a 7-day easy exchange.
         </p>
       </div>

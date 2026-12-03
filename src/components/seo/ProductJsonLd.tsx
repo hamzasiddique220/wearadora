@@ -26,8 +26,8 @@ export default function ProductJsonLd({ product, reviewSummary }: ProductJsonLdP
   // Shipping + return policy in the offer are what qualify a product for
   // Google's free Shopping listings. Values mirror the on-site policy:
   // Rs 250 flat delivery nationwide (free over Rs 4,500), 7-day returns with
-  // the customer covering return postage. Transit spans Karachi (4–5 working
-  // days) to the rest of Pakistan (6–7) — one nationwide range, because
+  // the customer covering return postage. Transit spans Karachi (1–2 working
+  // days) to the rest of Pakistan (4–7) — one nationwide range, because
   // DefinedRegion can't target a city (addressRegion is a province code).
   const shippingDetails = {
     '@type': 'OfferShippingDetails',

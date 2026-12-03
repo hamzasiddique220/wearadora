@@ -39,7 +39,7 @@ export function getHomeFaqs(
       id: 'faq-delivery',
       question: 'Where do you deliver, and how long does delivery take?',
       answer:
-        `We deliver across Pakistan. Orders reach Karachi in ${DELIVERY_TEXT.karachi} and the rest of Pakistan in ${DELIVERY_TEXT.restOfPakistan}. With online payment, urgent delivery takes ${DELIVERY_TIMES.urgent.karachi} working day in Karachi and ${DELIVERY_TIMES.urgent.punjab} in Punjab.`,
+        `We deliver across Pakistan. Delivery takes ${DELIVERY_TEXT.summary}. With online payment, urgent delivery takes ${DELIVERY_TIMES.urgent.karachi} working day in Karachi and ${DELIVERY_TIMES.urgent.punjab} in Punjab.`,
     },
     {
       id: 'faq-cod',

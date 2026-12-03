@@ -3,8 +3,9 @@
 import { useEffect, useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { sizeConversion } from '@/lib/sizeGuide';
-import SizeGuideButton from '@/components/shop/SizeGuideButton';
+import DeliveryTimes from '@/components/shop/DeliveryTimes';
+import SizePicker from '@/components/shop/SizePicker';
+import SoldChip from '@/components/shop/SoldChip';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
@@ -19,7 +20,7 @@ import {
 import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
 import { useUIStore } from '@/lib/stores/ui';
-import { formatPrice, formatSold } from '@/lib/utils';
+import { formatPrice } from '@/lib/utils';
 import { getProductType, STORE_CONFIG } from '@/lib/constants';
 import { swatchHex } from '@/lib/colors';
 import { sizesForColor, stockForVariant, totalVariantStock } from '@/lib/variants';
@@ -225,7 +226,7 @@ export default function ProductDetail({
             />
           </div>
 
-          <div className="min-w-0 md:sticky md:top-28 md:self-start md:max-h-[calc(100vh-8rem)] md:overflow-y-auto md:pr-1">
+          <div className="min-w-0 md:sticky md:top-28 md:self-start">
             <div className="flex items-center gap-3 flex-wrap mb-2 md:mb-3">
               <span className="text-[10px] tracking-[0.35em] md:tracking-[0.4em] uppercase text-bronze-ink">
                 {product.category}
@@ -262,11 +263,7 @@ export default function ProductDetail({
               ) : (
                 <span className="text-[11px] md:text-xs text-mocha">Premium Quality • Handcrafted</span>
               )}
-              {formatSold(product.soldCount) && (
-                <span className="text-[11px] md:text-xs text-mocha">
-                  • {formatSold(product.soldCount)}
-                </span>
-              )}
+              <SoldChip count={product.soldCount} />
             </div>
 
             <div className="flex items-baseline gap-2 md:gap-3 mb-5 md:mb-6 flex-wrap">
@@ -352,57 +349,13 @@ export default function ProductDetail({
             )}
 
             {isSlippers && (hasColors ? !!selectedColor : availableSizes.length > 0) && (
-              <div className="mb-5 md:mb-6">
-                <div className="flex items-center justify-between mb-2.5 md:mb-3">
-                  <label className="text-[10px] tracking-[0.25em] md:tracking-[0.3em] uppercase text-mocha">
-                    Select Size
-                  </label>
-                  <div className="flex items-center gap-3">
-                    {selectedSize && (
-                      <span className="text-xs text-charcoal">
-                        Size {selectedSize}
-                      </span>
-                    )}
-                    <SizeGuideButton />
-                  </div>
-                </div>
-                {availableSizes.length === 0 ? (
-                  <p className="text-xs text-mocha italic">
-                    No sizes available for {selectedColor} right now.
-                  </p>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    {availableSizes.map((size) => {
-                      const variantOutOfStock =
-                        hasColors &&
-                        selectedColor !== undefined &&
-                        stockForVariant(product.variantStock, selectedColor, size) === 0;
-                      return (
-                        <button
-                          key={size}
-                          type="button"
-                          disabled={variantOutOfStock}
-                          onClick={() => !variantOutOfStock && setSelectedSize(size)}
-                          className={`w-11 h-11 md:w-12 md:h-12 border text-sm font-medium transition-all ${
-                            variantOutOfStock
-                              ? 'opacity-35 cursor-not-allowed line-through bg-sand/40 border-stone'
-                              : selectedSize === size
-                                ? 'bg-charcoal text-cream border-charcoal'
-                                : 'bg-white border-stone hover:border-charcoal'
-                          }`}
-                        >
-                          {size}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-                {selectedSize !== undefined && sizeConversion(selectedSize) && (
-                  <p className="mt-2.5 text-[12px] text-mocha" aria-live="polite">
-                    Pakistani size {selectedSize} = {sizeConversion(selectedSize)}
-                  </p>
-                )}
-              </div>
+              <SizePicker
+                product={product}
+                sizes={availableSizes}
+                color={hasColors ? selectedColor : undefined}
+                selected={selectedSize}
+                onSelect={setSelectedSize}
+              />
             )}
 
             <div className="mb-5 md:mb-6">
@@ -500,9 +453,9 @@ export default function ProductDetail({
             {/* Product info table (Delivery, Shipping, Returns, Category, SKU,
                 Tag) — kept for reference below the CTA. */}
             <div className="space-y-2.5 md:space-y-3 mb-5 md:mb-6 text-[13px] md:text-sm">
-              <div className="flex items-center justify-between gap-3 pb-2.5 md:pb-3 border-b border-stone">
-                <span className="text-mocha shrink-0">Delivery</span>
-                <span className="text-right">{STORE_CONFIG.deliveryDays} nationwide</span>
+              <div className="pb-2.5 md:pb-3 border-b border-stone">
+                <span className="block mb-1.5 font-medium">Delivery time</span>
+                <DeliveryTimes />
               </div>
               <div className="flex items-center justify-between gap-3 pb-2.5 md:pb-3 border-b border-stone">
                 <span className="text-mocha shrink-0">Shipping</span>

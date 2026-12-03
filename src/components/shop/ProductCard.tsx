@@ -8,7 +8,8 @@ import { Product } from '@/types';
 import { useCartStore } from '@/lib/stores/cart';
 import { useWishlistStore } from '@/lib/stores/wishlist';
 import { useUIStore } from '@/lib/stores/ui';
-import { formatPrice, formatSold, productHandle } from '@/lib/utils';
+import { formatPrice, productHandle } from '@/lib/utils';
+import SoldChip from '@/components/shop/SoldChip';
 import { getProductType } from '@/lib/constants';
 import { swatchHex } from '@/lib/colors';
 import { categoryHrefFor } from '@/lib/collections';
@@ -90,8 +91,6 @@ export default function ProductCard({
     : 0;
   const hasLowStock = listedStock > 0 && listedStock <= 3;
   const hasColors = isSlippers && !!product.colors && product.colors.length > 0;
-  // Sizes are shown only on the product page; the card shows how many sold.
-  const soldLabel = formatSold(product.soldCount);
 
   // Carry a color chosen right on the card into the product page, so sizes
   // are visible immediately there without an extra click.
@@ -146,14 +145,19 @@ export default function ProductCard({
       className="group relative h-full animate-in"
       style={{ animationDelay: `${delay}s` }}
     >
-      {/* One bordered box per product. Best sellers get a soft gold
-          hairline and badge; every card lifts a little on hover. */}
+      {/* One bordered box per product. Best sellers stand out
+          with a gold frame, a gold band over the photo and a champagne panel;
+          every card lifts a little on hover. */}
       <div
-        className={`h-full rounded-xl p-px transition-[transform,box-shadow] duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_24px_44px_-24px_rgba(26,22,20,0.45)] ${
-          isBestSeller ? 'bg-[#cfb06a]' : isDark ? 'bg-white/20' : 'bg-stone'
+        className={`h-full rounded-xl transition-[transform,box-shadow] duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_24px_44px_-24px_rgba(26,22,20,0.45)] ${
+          isBestSeller ? 'vip-frame p-[2px]' : isDark ? 'p-px bg-white/20' : 'p-px bg-stone'
         }`}
       >
-        <div className="flex h-full flex-col overflow-hidden rounded-[11px] bg-white">
+        <div
+          className={`flex h-full flex-col overflow-hidden bg-white ${
+            isBestSeller ? 'rounded-[10px]' : 'rounded-[11px]'
+          }`}
+        >
           <Link
             href={detailHref}
             className="relative block aspect-[4/5] overflow-hidden bg-[#f3eee6]"
@@ -164,7 +168,12 @@ export default function ProductCard({
                 <span className="text-[11px]">Image unavailable</span>
               </div>
             ) : (
-              <>
+              // The photo starts below the gold band, so the band hides none of it.
+              <div
+                className={`absolute inset-x-0 bottom-0 overflow-hidden ${
+                  isBestSeller ? 'top-7' : 'top-0'
+                }`}
+              >
                 <Image
                   src={primaryImage}
                   alt={imageAlt}
@@ -189,20 +198,29 @@ export default function ProductCard({
                     className={`${hoverWide ? 'object-contain' : 'object-cover'} object-center opacity-0 transition-opacity duration-700 group-hover:opacity-100`}
                   />
                 )}
-              </>
+              </div>
             )}
 
-            <div className="absolute top-2.5 left-2.5 z-30 flex flex-col items-start gap-1.5">
+            {isBestSeller && (
+              <span className="vip-band absolute inset-x-0 top-0 z-30 flex h-7 items-center justify-center gap-1.5 text-[11px] font-semibold tracking-wide">
+                <Crown size={13} strokeWidth={2.2} aria-hidden="true" />
+                Best seller
+              </span>
+            )}
+
+            {/* Makes way for the button that slides in on hover. */}
+            <SoldChip
+              count={product.soldCount}
+              className="absolute bottom-2.5 left-2.5 z-20 shadow-sm transition-opacity duration-300 group-hover:opacity-0"
+            />
+
+            <div
+              className={`absolute left-2.5 z-30 ${isBestSeller ? 'top-9' : 'top-2.5'} flex flex-col items-start gap-1.5`}
+            >
               {outOfStock ? (
                 <span className={`${pill} bg-charcoal text-cream`}>Sold out</span>
               ) : (
                 <>
-                  {isBestSeller && (
-                    <span className={`${pill} vip-badge inline-flex items-center gap-1 shadow-sm`}>
-                      <Crown size={11} strokeWidth={2.2} aria-hidden="true" />
-                      Best seller
-                    </span>
-                  )}
                   {hasDiscount && (
                     <span className={`${pill} bg-[#b23a3a] text-white`}>
                       {discountPercent}% off
@@ -215,7 +233,11 @@ export default function ProductCard({
               )}
             </div>
 
-            <div className="absolute top-2.5 right-2.5 z-30 flex flex-col gap-2">
+            <div
+              className={`absolute right-2.5 z-30 flex flex-col gap-2 ${
+                isBestSeller ? 'top-9' : 'top-2.5'
+              }`}
+            >
               <button
                 type="button"
                 onClick={handleWishlist}
@@ -252,7 +274,11 @@ export default function ProductCard({
             </div>
           </Link>
 
-          <div className="flex flex-1 flex-col border-t border-stone/60 px-3 pt-2.5 pb-3 md:px-3.5">
+          <div
+            className={`flex flex-1 flex-col border-t px-3 pt-2.5 pb-3 md:px-3.5 ${
+              isBestSeller ? 'vip-panel border-[#e3c77f]' : 'border-stone/60'
+            }`}
+          >
             <div className="flex items-center justify-between gap-2 mb-0.5">
               <Link
                 href={categoryHref}
@@ -306,21 +332,13 @@ export default function ProductCard({
               {displayName}
             </Link>
 
-            {/* Price on the left, sold count on the right — one line. */}
-            <div className="mt-auto pt-2 flex items-baseline justify-between gap-2">
-              <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="font-semibold text-[15px] whitespace-nowrap text-charcoal">
-                  {formatPrice(product.price)}
-                </span>
-                {hasDiscount && (
-                  <span className="text-[11px] line-through whitespace-nowrap truncate text-mocha/80">
-                    {formatPrice(product.originalPrice!)}
-                  </span>
-                )}
-              </div>
-              {soldLabel && (
-                <span className="text-[11px] whitespace-nowrap shrink-0 text-mocha">
-                  {soldLabel}
+            <div className="mt-auto pt-2 flex items-baseline gap-1.5 min-w-0">
+              <span className="font-semibold text-[15px] whitespace-nowrap text-charcoal">
+                {formatPrice(product.price)}
+              </span>
+              {hasDiscount && (
+                <span className="text-[11px] line-through whitespace-nowrap truncate text-mocha/80">
+                  {formatPrice(product.originalPrice!)}
                 </span>
               )}
             </div>

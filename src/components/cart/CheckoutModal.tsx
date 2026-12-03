@@ -10,7 +10,7 @@ import { useUIStore } from '@/lib/stores/ui';
 import { orderService, OrderRequestError } from '@/lib/services/orders';
 import { productService } from '@/lib/services/products';
 import { formatPrice } from '@/lib/utils';
-import { STORE_CONFIG, getDeliveryFee, ORDER_LIMITS, sanitizePhone } from '@/lib/constants';
+import { DELIVERY_TEXT, STORE_CONFIG, getDeliveryFee, ORDER_LIMITS, sanitizePhone } from '@/lib/constants';
 import { trackPurchase } from '@/lib/analytics';
 import Modal from '@/components/ui/Modal';
 
@@ -223,7 +223,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
           </div>
 
           <p className="text-[11px] text-mocha mb-6">
-            Estimated delivery: <strong>{STORE_CONFIG.deliveryDays}</strong> nationwide
+            Estimated delivery: <strong>{DELIVERY_TEXT.summary}</strong>
             <br />
             Order 3 ghante ke andar cancel ho sakta hai.{' '}
             <Link
@@ -301,7 +301,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
             {deliveryFee === 0 ? (
               <>
                 <strong className="text-[#2d6a4f]">FREE delivery</strong> applied —
-                arrives in <strong>{STORE_CONFIG.deliveryDays}</strong>.
+                arrives in <strong>{DELIVERY_TEXT.summary}</strong>.
               </>
             ) : (
               <>
@@ -311,7 +311,7 @@ export default function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
                   {formatPrice(STORE_CONFIG.freeDeliveryMinTotal - subtotal)}
                 </strong>{' '}
                 more for free delivery. Arrives in{' '}
-                <strong>{STORE_CONFIG.deliveryDays}</strong>.
+                <strong>{DELIVERY_TEXT.summary}</strong>.
               </>
             )}
           </span>

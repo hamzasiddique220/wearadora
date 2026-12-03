@@ -46,7 +46,7 @@ export async function GET() {
     '',
     '## Delivery, payment & returns',
     `- Free delivery on orders of Rs ${free} and above; Rs ${STORE_CONFIG.deliveryFee} flat charge below that.`,
-    `- Delivery time: Karachi ${DELIVERY_TEXT.karachi}; rest of Pakistan ${DELIVERY_TEXT.restOfPakistan}. Urgent delivery with online payment: ${DELIVERY_TIMES.urgent.karachi} working day (Karachi), ${DELIVERY_TIMES.urgent.punjab} working days (Punjab).`,
+    `- Delivery time: Karachi ${DELIVERY_TEXT.karachi}; Sindh, Punjab and Islamabad ${DELIVERY_TEXT.sindhPunjab}; northern areas and the rest of Pakistan ${DELIVERY_TEXT.restOfPakistan}. Urgent delivery with online payment: ${DELIVERY_TIMES.urgent.karachi} working day (Karachi), ${DELIVERY_TIMES.urgent.punjab} working days (Punjab).`,
     '- Payment: Cash on Delivery anywhere in Pakistan; also bank transfer, Easypaisa and JazzCash.',
     '- Returns: 7-day exchange & return on unused items in original packaging (earrings are exchange-only).',
     '- Damaged / defective / wrong items: report within 48 hours of delivery; Wear Adora covers return shipping.',

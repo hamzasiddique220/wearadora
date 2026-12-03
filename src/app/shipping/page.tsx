@@ -19,13 +19,13 @@ export default function ShippingPage() {
     },
     {
       icon: <MapPin size={22} />,
-      city: 'Punjab',
-      cod: DELIVERY_TEXT.restOfPakistan,
-      urgent: `${DELIVERY_TIMES.urgent.punjab} working days (with online payment)`,
+      city: 'Sindh, Punjab & Islamabad',
+      cod: DELIVERY_TEXT.sindhPunjab,
+      urgent: `${DELIVERY_TIMES.urgent.punjab} working days in Punjab (with online payment)`,
     },
     {
       icon: <MapPin size={22} />,
-      city: 'KPK & Baluchistan',
+      city: 'Northern Areas, KPK & Balochistan',
       cod: DELIVERY_TEXT.restOfPakistan,
       urgent: null,
     },

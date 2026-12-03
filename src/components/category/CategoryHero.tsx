@@ -16,8 +16,11 @@ interface CategoryHeroProps {
   kind?: 'photo' | 'product';
   /** One real primary action. Omitted on sub-category pages, where the grid follows directly. */
   cta?: HeroCta;
-  /** 'large' gives a single feature photo a tall, half-width panel (used on /shoes). */
-  size?: 'default' | 'large';
+  /**
+   * 'large' gives a single feature photo a tall, half-width panel (used on /shoes).
+   * 'banner' is a little taller than default, for a whole uncropped photo.
+   */
+  size?: 'default' | 'large' | 'banner';
 }
 
 /**
@@ -50,13 +53,21 @@ export default function CategoryHero({
     <section className="border-b border-stone/70 bg-cream">
       <div
         className={`max-w-[1400px] mx-auto md:grid md:grid-cols-12 ${
-          large ? 'md:min-h-[clamp(440px,68vh,660px)]' : 'md:min-h-[clamp(300px,42vh,480px)]'
+          large
+            ? 'md:min-h-[clamp(440px,68vh,660px)]'
+            : size === 'banner'
+              ? 'md:min-h-[clamp(360px,52vh,540px)]'
+              : 'md:min-h-[clamp(300px,42vh,480px)]'
         }`}
       >
         {/* Media — first on mobile, right column on desktop */}
         <div
           className={`relative md:h-auto md:order-2 md:col-span-6 overflow-hidden ${
-            large ? 'h-[380px] sm:h-[460px]' : 'h-[150px] sm:h-[220px] lg:col-span-7'
+            large
+              ? 'h-[380px] sm:h-[460px]'
+              : size === 'banner'
+                ? 'h-[300px] sm:h-[360px] lg:col-span-7'
+                : 'h-[150px] sm:h-[220px] lg:col-span-7'
           } ${
             kind === 'product'
               ? 'bg-[radial-gradient(ellipse_at_center,#efe7da_0%,#e8ddc7_55%,#ddd0b9_100%)]'
